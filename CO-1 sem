@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Итоговый тест по C++</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- html2pdf.js (включает html2canvas и jsPDF для корректного рендеринга кириллицы и кода в PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        cpp: {
+                            dark: '#1e3a8a',
+                            primary: '#2563eb',
+                            light: '#eff6ff',
+                            border: '#bfdbfe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Стилизация подсветки синтаксиса C++ */
+        .cpp-kw { color: #93c5fd; font-weight: 600; }
+        .cpp-type { color: #67e8f9; font-weight: 600; }
+        .cpp-num { color: #fcd34d; }
+        .cpp-str { color: #86efac; }
+        .cpp-fn { color: #c4b5fd; }
+        .cpp-op { color: #f8fafc; }
+
+        /* Стили для PDF-шаблона */
+        #pdf-report-container {
+            font-family: 'Inter', sans-serif;
+            color: #0f172a;
+            background: #ffffff;
+        }
+        .pdf-page-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-900 to-blue-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm">
+                    C++
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Итоговый тест по C++</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Выражения • pow() и sqrt() • cin / cout • if / else</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Инфо-панель во время прохождения теста -->
+                <div id="header-test-controls" class="hidden items-center gap-3 sm:gap-4">
+                    <div class="hidden md:flex flex-col text-right">
+                        <span id="header-student-name" class="text-xs font-semibold text-slate-800"></span>
+                        <span id="header-student-group" class="text-[11px] text-slate-500"></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-sm font-semibold text-slate-700" title="Затраченное время">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="timer-display">00:00</span>
+                    </div>
+                    <button onclick="requestFinishTest()" class="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Завершить тест</span>
+                    </button>
+                </div>
+
+                <!-- Кнопка входа в панель преподавателя -->
+                <button onclick="openTeacherModal()" id="btn-teacher-panel" title="Управление доступом к тесту (для преподавателя)"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                    <span id="access-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span class="hidden md:inline">Преподаватель</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== ЭКРАН БЛОКИРОВКИ ДОСТУПА ==================== -->
+        <section id="screen-locked" class="hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-rose-200 overflow-hidden text-center">
+                <div class="bg-gradient-to-r from-rose-900 via-rose-800 to-slate-900 px-6 py-8 text-white">
+                    <div class="w-16 h-16 rounded-2xl bg-white/15 mx-auto flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-rose-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Доступ к тесту закрыт</h2>
+                    <p class="text-rose-100 text-sm sm:text-base mt-2">Тестирование приостановлено или завершено преподавателем.</p>
+                </div>
+                <div class="p-6 sm:p-8 space-y-5">
+                    <div id="locked-custom-reason" class="bg-rose-50 border border-rose-200 text-rose-900 px-5 py-4 rounded-xl text-sm sm:text-base font-medium">
+                        В данный момент прохождение теста недоступно. Обратитесь к преподавателю для открытия доступа.
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="openTeacherModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors inline-flex items-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Открыть доступ (панель преподавателя)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 1: СТАРТОВЫЙ ЭКРАН ==================== -->
+        <section id="screen-start" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 px-6 py-8 text-white">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-medium mb-3">
+                        <span>20 заданий</span>
+                        <span>•</span>
+                        <span>Динамическая генерация вариантов</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Итоговый контроль знаний по C++</h2>
+                    <p class="text-blue-100 text-sm sm:text-base">
+                        Темы: арифметические выражения, математические функции <code class="font-mono bg-white/10 px-1.5 py-0.5 rounded">pow()</code> и <code class="font-mono bg-white/10 px-1.5 py-0.5 rounded">sqrt()</code>, потоковый ввод/вывод <code class="font-mono bg-white/10 px-1.5 py-0.5 rounded">cin</code> / <code class="font-mono bg-white/10 px-1.5 py-0.5 rounded">cout</code> и условный оператор <code class="font-mono bg-white/10 px-1.5 py-0.5 rounded">if / else</code>.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Форма ввода данных студента -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            Идентификация тестируемого (обязательно)
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="input-fullname" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Фамилия, имя <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="text" id="input-fullname" placeholder="Например: Иванов Алексей" autocomplete="name"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm">
+                            </div>
+                            <div>
+                                <label for="input-group" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Группа <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="text" id="input-group" placeholder="Например: ИС-21"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm">
+                            </div>
+                        </div>
+
+                        <div id="start-error-msg" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl flex items-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Пожалуйста, заполните оба обязательных поля («Фамилия, имя» и «Группа») перед началом теста.</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button id="btn-start-test" onclick="startTest()" disabled
+                            class="w-full py-3.5 px-6 rounded-xl font-bold text-base text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Начать тест</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА ==================== -->
+        <section id="screen-test" class="hidden space-y-6">
+            <!-- Прогресс-бар и навигационная сетка вопросов -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span class="font-semibold text-slate-700">
+                        Прогресс выполнения: <span id="answered-count" class="text-blue-600 font-bold">0</span> из <span class="font-bold">20</span>
+                    </span>
+                    <span id="question-points-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        Вес вопроса: 1 балл
+                    </span>
+                </div>
+
+                <!-- Полоса прогресса -->
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Сетка быстрых переходов 1-20 -->
+                <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-1">
+                    <!-- Кнопки 1..20 рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- Карточка текущего вопроса -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span id="q-number-label" class="text-xs font-bold uppercase tracking-wider text-blue-600">Вопрос 1 из 19</span>
+                            <h2 id="q-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 leading-snug">
+                                <!-- Текст вопроса -->
+                            </h2>
+                            <!-- Блок математической формулы (для заданий с корнем) -->
+                            <div id="q-math-wrapper" class="hidden mt-3 inline-flex items-center px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xl sm:text-2xl font-serif text-slate-900 tracking-wide shadow-2xs">
+                                <!-- Математическое выражение с радикалом -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок кода C++ (если есть в вопросе) -->
+                    <div id="q-code-wrapper" class="hidden">
+                        <div class="bg-slate-900 rounded-xl overflow-hidden border border-slate-800 shadow-inner">
+                            <div class="flex items-center justify-between px-4 py-2 bg-slate-800/80 border-b border-slate-700/80">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                </div>
+                                <span class="text-[11px] font-mono text-slate-400">main.cpp</span>
+                            </div>
+                            <pre id="q-code-block" class="p-4 sm:p-5 text-sm sm:text-base font-mono text-slate-100 overflow-x-auto leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Подсказка для множественного выбора -->
+                    <div id="q-multi-hint" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span><strong>Множественный выбор:</strong> отметьте все правильные утверждения. За каждый верный выбор начисляется +1 балл, за неверный −1 балл.</span>
+                    </div>
+
+                    <!-- Варианты ответов -->
+                    <div id="q-options-list" class="space-y-3">
+                        <!-- Варианты рендерятся динамически -->
+                    </div>
+
+                    <!-- Поле ручного ввода ответа (для заданий типа text) -->
+                    <div id="q-text-input-wrapper" class="hidden space-y-2.5">
+                        <label id="q-text-label" for="q-text-answer" class="block text-sm font-semibold text-slate-700">
+                            Введите выражение на языке C++:
+                        </label>
+                        <input type="text" id="q-text-answer" autocomplete="off" spellcheck="false"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-white font-mono text-base sm:text-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 transition-all">
+                        <textarea id="q-textarea-answer" rows="4" autocomplete="off" spellcheck="false"
+                            class="hidden w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-white font-mono text-sm sm:text-base text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 transition-all leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- Нижняя панель навигации карточки -->
+                <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev-q" onclick="navigateQuestion(-1)"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Назад</span>
+                    </button>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="requestFinishTest()"
+                            class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm transition-colors cursor-pointer">
+                            Завершить сейчас
+                        </button>
+
+                        <button id="btn-next-q" onclick="navigateQuestion(1)"
+                            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <span>Далее</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+
+                        <button id="btn-finish-last" onclick="requestFinishTest()"
+                            class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <span>Завершить и получить PDF</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 3: РЕЗУЛЬТАТЫ И PDF ==================== -->
+        <section id="screen-results" class="hidden space-y-6">
+            <!-- Уведомление об автоматическом скачивании PDF -->
+            <div id="pdf-status-banner" class="bg-blue-50 border border-blue-200 text-blue-900 px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="pdf-spinner" class="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                    <svg id="pdf-done-icon" class="hidden w-6 h-6 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                        <p id="pdf-status-title" class="font-bold text-sm sm:text-base">Формирование и скачивание PDF-отчёта...</p>
+                        <p id="pdf-status-sub" class="text-xs text-blue-700">Пожалуйста, подождите пару секунд, файл загрузится автоматически.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="generateAndDownloadPDF()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Скачать PDF повторно</span>
+                    </button>
+                    <button id="btn-restart-new" onclick="restartNewVariant()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                        Пройти заново (новый вариант)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточка сводки результатов -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 to-blue-950 p-6 sm:p-8 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-1.5">
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-semibold">Протокол тестирования</span>
+                            <h2 id="res-fullname" class="text-2xl sm:text-3xl font-extrabold"></h2>
+                            <p class="text-blue-200 text-sm flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <span>Группа: <strong id="res-group" class="text-white"></strong></span>
+                                <span>•</span>
+                                <span>Дата: <strong id="res-date" class="text-white"></strong></span>
+                                <span>•</span>
+                                <span>Время: <strong id="res-duration" class="text-white"></strong></span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+                            <div class="text-center px-3 border-r border-white/15">
+                                <div class="text-xs text-blue-200 uppercase font-semibold">Баллы</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-0.5">
+                                    <span id="res-score">0</span><span class="text-base text-blue-300 font-normal">/<span id="res-max-score">24</span></span>
+                                </div>
+                            </div>
+                            <div class="text-center px-3 border-r border-white/15">
+                                <div class="text-xs text-blue-200 uppercase font-semibold">Процент</div>
+                                <div id="res-percent" class="text-2xl sm:text-3xl font-extrabold font-mono mt-0.5">0%</div>
+                            </div>
+                            <div class="text-center px-3">
+                                <div class="text-xs text-blue-200 uppercase font-semibold">Оценка</div>
+                                <div id="res-grade" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Детализация ответов на экране -->
+                <div class="p-6 sm:p-8">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">Детальный разбор заданий</h3>
+                    <div id="results-breakdown-list" class="space-y-4">
+                        <!-- Карточки разбора каждого из 18 вопросов -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальное окно подтверждения досрочного завершения (вместо запрещённого confirm()) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-amber-600">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Завершить тест сейчас?</h3>
+            </div>
+            <p id="confirm-modal-text" class="text-sm text-slate-600 leading-relaxed">
+                Вы ответили не на все вопросы. Неотвеченные задания будут оценены в 0 баллов. После завершения сразу начнётся скачивание PDF с результатами.
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
+                    Вернуться к тесту
+                </button>
+                <button onclick="confirmAndFinish()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer">
+                    Да, завершить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно управления доступом (для преподавателя) -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Управление доступом</h3>
+                        <p class="text-xs text-slate-500">Панель преподавателя</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Панель управления статусом доступа -->
+            <div id="teacher-control-step" class="space-y-4">
+                <div class="p-3.5 rounded-xl border flex items-center justify-between" id="teacher-status-card">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">Текущий статус теста:</div>
+                        <div id="teacher-status-label" class="text-sm font-extrabold mt-0.5">ДОСТУП ОТКРЫТ</div>
+                    </div>
+                    <span id="teacher-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold">Активен</span>
+                </div>
+
+                <div>
+                    <label for="teacher-lock-message" class="block text-xs font-bold text-slate-700 mb-1.5">Сообщение при закрытом доступе:</label>
+                    <textarea id="teacher-lock-message" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Например: Время тестирования истекло. Доступ закрыт преподавателем."></textarea>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="teacher-force-finish" checked class="w-4 h-4 rounded text-blue-600 border-slate-300">
+                    <label for="teacher-force-finish" class="text-xs text-slate-600">При закрытии автоматически завершить текущий тест и скачать PDF</label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="setTestAccess(true)" id="btn-open-access"
+                        class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer">
+                        Открыть доступ
+                    </button>
+                    <button onclick="setTestAccess(false)" id="btn-close-access"
+                        class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer">
+                        Закрыть доступ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрытый контейнер для рендеринга чистого печатного PDF-документа -->
+    <div style="position: fixed; left: -9999px; top: 0; width: 760px;">
+        <div id="pdf-report-container" class="p-8 bg-white text-slate-900">
+            <!-- Генерируется динамически перед созданием PDF -->
+        </div>
+    </div>
+
+    <script>
+        // ==================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ====================
+        const STORAGE_KEY_ACCESS = 'cpp_test_access_state_v1';
+        let accessState = {
+            isOpen: true,
+            lockMessage: 'В данный момент прохождение теста недоступно. Обратитесь к преподавателю для открытия доступа.'
+        };
+
+        let studentInfo = {
+            fullName: '',
+            group: ''
+        };
+        let questions = [];
+        let userAnswers = [];
+        let currentQuestionIndex = 0;
+        let timerInterval = null;
+        let startTime = null;
+        let elapsedSeconds = 0;
+        let lastEvaluation = null;
+
+        // ==================== УПРАВЛЕНИЕ ДОСТУПОМ ПРЕПОДАВАТЕЛЯ ====================
+        function loadAccessState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_ACCESS);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    accessState = { ...accessState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Не удалось прочитать настройки доступа из localStorage:', e);
+            }
+            applyAccessStateToUI(false);
+        }
+
+        function saveAccessState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ACCESS, JSON.stringify(accessState));
+            } catch (e) {
+                console.warn('Не удалось сохранить настройки доступа:', e);
+            }
+        }
+
+        function applyAccessStateToUI(forceFinishActive = false) {
+            const dot = document.getElementById('access-status-dot');
+            const lockedScreen = document.getElementById('screen-locked');
+            const startScreen = document.getElementById('screen-start');
+            const testScreen = document.getElementById('screen-test');
+            const resultsScreen = document.getElementById('screen-results');
+            const lockReasonEl = document.getElementById('locked-custom-reason');
+            const btnRestartNew = document.getElementById('btn-restart-new');
+
+            if (accessState.isOpen) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                lockedScreen.classList.add('hidden');
+                if (btnRestartNew) btnRestartNew.classList.remove('hidden');
+
+                // Если тест не идёт и результаты не показаны — отображаем стартовый экран
+                if (testScreen.classList.contains('hidden') && resultsScreen.classList.contains('hidden')) {
+                    startScreen.classList.remove('hidden');
+                }
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                lockReasonEl.textContent = accessState.lockMessage || 'Доступ к тесту закрыт преподавателем.';
+                if (btnRestartNew) btnRestartNew.classList.add('hidden');
+
+                // Если студент сейчас проходит тест
+                if (!testScreen.classList.contains('hidden')) {
+                    if (forceFinishActive) {
+                        finishTest();
+                        return;
+                    } else {
+                        clearInterval(timerInterval);
+                        testScreen.classList.add('hidden');
+                        document.getElementById('header-test-controls').classList.add('hidden');
+                        document.getElementById('header-test-controls').classList.remove('flex');
+                        lockedScreen.classList.remove('hidden');
+                    }
+                } else if (resultsScreen.classList.contains('hidden')) {
+                    startScreen.classList.add('hidden');
+                    lockedScreen.classList.remove('hidden');
+                }
+            }
+        }
+
+        function openTeacherModal() {
+            refreshTeacherControlPanel();
+            document.getElementById('teacher-modal').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacher-modal').classList.add('hidden');
+        }
+
+        function refreshTeacherControlPanel() {
+            const card = document.getElementById('teacher-status-card');
+            const label = document.getElementById('teacher-status-label');
+            const badge = document.getElementById('teacher-status-badge');
+            const msgInput = document.getElementById('teacher-lock-message');
+
+            msgInput.value = accessState.lockMessage;
+
+            if (accessState.isOpen) {
+                card.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between';
+                label.textContent = 'ДОСТУП ОТКРЫТ';
+                label.className = 'text-sm font-extrabold text-emerald-800 mt-0.5';
+                badge.textContent = 'Активен';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-200 text-emerald-900';
+            } else {
+                card.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/70 flex items-center justify-between';
+                label.textContent = 'ДОСТУП ЗАКРЫТ';
+                label.className = 'text-sm font-extrabold text-rose-800 mt-0.5';
+                badge.textContent = 'Заблокирован';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-200 text-rose-900';
+            }
+        }
+
+        function setTestAccess(isOpen) {
+            const customMsg = document.getElementById('teacher-lock-message').value.trim();
+            if (customMsg) {
+                accessState.lockMessage = customMsg;
+            }
+            accessState.isOpen = isOpen;
+            saveAccessState();
+
+            const forceFinish = document.getElementById('teacher-force-finish').checked;
+            refreshTeacherControlPanel();
+            closeTeacherModal();
+            applyAccessStateToUI(!isOpen && forceFinish);
+        }
+
+        // Синхронизация статуса доступа между вкладками браузера в реальном времени
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY_ACCESS && e.newValue) {
+                try {
+                    accessState = { ...accessState, ...JSON.parse(e.newValue) };
+                    applyAccessStateToUI(true);
+                } catch (err) {}
+            }
+        });
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ФОРМЫ ====================
+        const inputFullName = document.getElementById('input-fullname');
+        const inputGroup = document.getElementById('input-group');
+        const btnStartTest = document.getElementById('btn-start-test');
+        const startErrorMsg = document.getElementById('start-error-msg');
+
+        function validateStartForm() {
+            const nameValid = inputFullName.value.trim().length >= 2;
+            const groupValid = inputGroup.value.trim().length >= 1;
+            btnStartTest.disabled = !(nameValid && groupValid);
+            if (nameValid && groupValid) {
+                startErrorMsg.classList.add('hidden');
+            }
+        }
+
+        inputFullName.addEventListener('input', validateStartForm);
+        inputGroup.addEventListener('input', validateStartForm);
+        [inputFullName, inputGroup].forEach(el => {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !btnStartTest.disabled) {
+                    startTest();
+                }
+            });
+        });
+
+        // ==================== УТИЛИТЫ ГЕНЕРАЦИИ И ПЕРЕМЕШИВАНИЯ ====================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Алгоритм Фишера–Йетса для перемешивания вариантов ответа
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Создаёт массив из 4 уникальных вариантов ответа, перемешивает и фиксирует индекс правильного
+        function buildSingleChoiceQuestion({ id, title, code, maxPoints, correctVal, distractors }) {
+            const uniqueSet = new Set([String(correctVal)]);
+            for (const d of distractors) {
+                if (uniqueSet.size < 4 && String(d) !== String(correctVal)) {
+                    uniqueSet.add(String(d));
+                }
+            }
+            // Добиваем уникальными числами, если вдруг совпали дистракторы
+            let fallbackOffset = 1;
+            while (uniqueSet.size < 4) {
+                const numCorrect = Number(correctVal);
+                if (!isNaN(numCorrect)) {
+                    uniqueSet.add(String(numCorrect + fallbackOffset * 3));
+                } else {
+                    uniqueSet.add(`Вариант ${uniqueSet.size + 1}`);
+                }
+                fallbackOffset++;
+            }
+
+            const rawOptions = Array.from(uniqueSet).map(text => ({
+                text,
+                isCorrect: text === String(correctVal)
+            }));
+
+            const shuffled = shuffleArray(rawOptions);
+            return {
+                id,
+                type: 'single',
+                title,
+                code: code || null,
+                maxPoints,
+                options: shuffled.map(o => o.text),
+                correctIndices: [shuffled.findIndex(o => o.isCorrect)]
+            };
+        }
+
+        // ==================== ДИНАМИЧЕСКИЙ ГЕНЕРАТОР 18 ВОПРОСОВ ====================
+        function generateTestQuestions() {
+            const generated = [];
+
+            // 1. int a = A, b = B; cout << a + b * C;
+            {
+                const a = randInt(3, 15);
+                const b = randInt(2, 9);
+                const c = randInt(2, 5);
+                const correct = a + b * c;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 1,
+                    title: 'Какое значение будет выведено на экран?',
+                    code: `int a = ${a}, b = ${b};\ncout << a + b * ${c};`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [(a + b) * c, a * b + c, a + b + c, correct + 2]
+                }));
+            }
+
+            // 2. int a = A, b = B; int x = a * b + C;
+            {
+                const a = randInt(2, 8);
+                const b = randInt(3, 9);
+                const c = randInt(1, 10);
+                const correct = a * b + c;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 2,
+                    title: 'Какое значение получит переменная x?',
+                    code: `int a = ${a}, b = ${b};\nint x = a * b + ${c};`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [a * (b + c), (a + c) * b, a + b + c, correct - 3]
+                }));
+            }
+
+            // 3. int x = X; x = x / D + C; cout << x;
+            {
+                const d = randInt(2, 6);
+                const q = randInt(3, 9);
+                const x = d * q;
+                const c = randInt(2, 8);
+                const correct = q + c;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 3,
+                    title: 'Какой результат будет выведен?',
+                    code: `int x = ${x};\nx = x / ${d} + ${c};\ncout << x;`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [q, x + c, Math.floor(x / (d + c)), correct + d]
+                }));
+            }
+
+            // 4. int a = A; int y = (a + B) * C;
+            {
+                const a = randInt(3, 12);
+                const b = randInt(2, 7);
+                const c = randInt(2, 5);
+                const correct = (a + b) * c;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 4,
+                    title: 'Какое значение получит переменная y?',
+                    code: `int a = ${a};\nint y = (a + ${b}) * ${c};`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [a + b * c, a * c + b, (a + b) + c, correct - c]
+                }));
+            }
+
+            // 5. Что вычисляет выражение pow(base, exp)?
+            {
+                const pairs = [
+                    { base: 2, exp: 4, res: 16, d: [8, 6, 32] },
+                    { base: 2, exp: 5, res: 32, d: [10, 25, 64] },
+                    { base: 3, exp: 3, res: 27, d: [9, 6, 81] },
+                    { base: 4, exp: 3, res: 64, d: [12, 16, 81] },
+                    { base: 5, exp: 2, res: 25, d: [10, 32, 7] },
+                    { base: 6, exp: 2, res: 36, d: [12, 64, 18] },
+                    { base: 7, exp: 2, res: 49, d: [14, 21, 64] }
+                ];
+                const p = pickRandom(pairs);
+                generated.push(buildSingleChoiceQuestion({
+                    id: 5,
+                    title: `Что вычисляет выражение pow(${p.base}, ${p.exp})?`,
+                    code: null,
+                    maxPoints: 1,
+                    correctVal: p.res,
+                    distractors: p.d
+                }));
+            }
+
+            // 6. Какое значение возвращает выражение sqrt(N)?
+            {
+                const roots = [8, 9, 11, 12, 13, 14, 15, 16];
+                const r = pickRandom(roots);
+                const sq = r * r;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 6,
+                    title: `Какое значение возвращает выражение sqrt(${sq})?`,
+                    code: null,
+                    maxPoints: 1,
+                    correctVal: r,
+                    distractors: [r - 1, r + 1, sq / 2]
+                }));
+            }
+
+            // 7. float z = pow(A, 2) + sqrt(B*B);
+            {
+                const a = randInt(2, 6);
+                const b = randInt(3, 10);
+                const correct = a * a + b;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 7,
+                    title: 'Какое значение получит переменная z?',
+                    code: `float z = pow(${a}, 2) + sqrt(${b * b});`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [a * 2 + b, a * a + b * b, a + b, correct + 2]
+                }));
+            }
+
+            // 8. Какую библиотеку обычно подключают для использования pow() и sqrt()?
+            {
+                generated.push(buildSingleChoiceQuestion({
+                    id: 8,
+                    title: 'Какую библиотеку обычно подключают для использования pow() и sqrt()?',
+                    code: null,
+                    maxPoints: 1,
+                    correctVal: '#include <cmath>',
+                    distractors: ['#include <iostream>', '#include <string>', '#include <iomanip>']
+                }));
+            }
+
+            // 9. Как правильно вывести значение переменной на экран?
+            {
+                const varName = pickRandom(['total', 'result', 'sum', 'score']);
+                generated.push(buildSingleChoiceQuestion({
+                    id: 9,
+                    title: `Как правильно вывести значение переменной ${varName} на экран?`,
+                    code: null,
+                    maxPoints: 1,
+                    correctVal: `cout << ${varName};`,
+                    distractors: [`cin >> ${varName};`, `cout >> ${varName};`, `cin << ${varName};`]
+                }));
+            }
+
+            // 10. Какая команда запоминает целое число в переменную?
+            {
+                const varName = pickRandom(['age', 'count', 'value', 'num']);
+                generated.push(buildSingleChoiceQuestion({
+                    id: 10,
+                    title: `Какая команда запоминает целое число с клавиатуры в переменную ${varName}?`,
+                    code: null,
+                    maxPoints: 1,
+                    correctVal: `cin >> ${varName};`,
+                    distractors: [`cout << ${varName};`, `cin << ${varName};`, `cout >> ${varName};`]
+                }));
+            }
+
+            // 11. Что выведет программа, если пользователь введёт число n = N?
+            {
+                const n = randInt(4, 15);
+                const add = randInt(3, 12);
+                const correct = n + add;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 11,
+                    title: `Что выведет программа, если пользователь введёт число n = ${n}?`,
+                    code: `int n;\ncin >> n;\ncout << n + ${add};`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [n, n * add, `${n}${add}`, correct + 1]
+                }));
+            }
+
+            // 12. Какой результат будет выведен при вводе x = X? (x * x)
+            {
+                const x = randInt(3, 11);
+                const correct = x * x;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 12,
+                    title: `Какой результат будет выведен при вводе x = ${x}?`,
+                    code: `int x;\ncin >> x;\ncout << x * x;`,
+                    maxPoints: 1,
+                    correctVal: correct,
+                    distractors: [x * 2, x, x * 3, correct + x]
+                }));
+            }
+
+            // 13. Условный оператор (2 балла): if (x > limit) cout << "Да"; else cout << "Нет";
+            {
+                const limit = randInt(8, 20);
+                const isGreater = Math.random() < 0.5;
+                const x = isGreater ? limit + randInt(1, 7) : limit - randInt(0, 6);
+                const correct = isGreater ? 'Да' : 'Нет';
+                generated.push(buildSingleChoiceQuestion({
+                    id: 13,
+                    title: `Что выведет программа при x = ${x}?`,
+                    code: `int x = ${x};\nif (x > ${limit})\n    cout << "Да";\nelse\n    cout << "Нет";`,
+                    maxPoints: 2,
+                    correctVal: correct,
+                    distractors: [isGreater ? 'Нет' : 'Да', String(x), String(limit)]
+                }));
+            }
+
+            // 14. Множественный выбор (до 3 баллов: +1 за правильный, -1 за неправильный)
+            {
+                const sqRoot = randInt(4, 9);
+                const sqVal = sqRoot * sqRoot;
+                const pBase = randInt(2, 4);
+                const pExp = 3;
+                const wrongPowVal = pBase * pExp; // типичная ошибка: умножение вместо степени
+
+                const rawMultiOptions = [
+                    { text: 'cin >> x; используется для ввода значения с клавиатуры.', isCorrect: true },
+                    { text: 'cout << x; используется для вывода значения на экран.', isCorrect: true },
+                    { text: `sqrt(${sqVal}) возвращает ${sqRoot}.`, isCorrect: true },
+                    { text: `pow(${pBase}, ${pExp}) возвращает ${wrongPowVal}.`, isCorrect: false }
+                ];
+                const shuffledMulti = shuffleArray(rawMultiOptions);
+                const correctIndices = [];
+                shuffledMulti.forEach((opt, idx) => {
+                    if (opt.isCorrect) correctIndices.push(idx);
+                });
+
+                generated.push({
+                    id: 14,
+                    type: 'multiple',
+                    title: 'Выберите все правильные утверждения о командах и функциях C++.',
+                    code: null,
+                    maxPoints: 3,
+                    options: shuffledMulti.map(o => o.text),
+                    correctIndices
+                });
+            }
+
+            // 15. Условный оператор (2 балла): if (a != val) cout << "Чётное"; else cout << "Нечётное";
+            {
+                const val = randInt(4, 16);
+                const isEqual = Math.random() < 0.65;
+                const a = isEqual ? val : val + 1;
+                const correct = (a !== val) ? 'Чётное' : 'Нечётное';
+                generated.push(buildSingleChoiceQuestion({
+                    id: 15,
+                    title: `Что выведет программа при a = ${a}?`,
+                    code: `int a = ${a};\nif (a != ${val})\n    cout << "Чётное";\nelse\n    cout << "Нечётное";`,
+                    maxPoints: 2,
+                    correctVal: correct,
+                    distractors: [correct === 'Нечётное' ? 'Чётное' : 'Нечётное', '0', String(a)]
+                }));
+            }
+
+            // 16. Условный оператор (2 балла): if (x >= threshold) cout << x - k; else cout << x + k;
+            {
+                const threshold = randInt(10, 20);
+                const k = randInt(3, 8);
+                const branchTrue = Math.random() < 0.6;
+                const x = branchTrue ? threshold + randInt(0, 5) : threshold - randInt(1, 5);
+                const correct = (x >= threshold) ? (x - k) : (x + k);
+                const otherBranch = (x >= threshold) ? (x + k) : (x - k);
+                generated.push(buildSingleChoiceQuestion({
+                    id: 16,
+                    title: 'Какое число будет выведено?',
+                    code: `int x = ${x};\nif (x >= ${threshold})\n    cout << x - ${k};\nelse\n    cout << x + ${k};`,
+                    maxPoints: 2,
+                    correctVal: correct,
+                    distractors: [otherBranch, x, k]
+                }));
+            }
+
+            // 17. Условный оператор (2 балла): if (x > limit) cout << x * 2; else cout << x + m;
+            {
+                const limit = randInt(5, 12);
+                const m = randInt(2, 6);
+                const branchTrue = Math.random() < 0.5;
+                const x = branchTrue ? limit + randInt(1, 4) : limit - randInt(1, 3);
+                const correct = (x > limit) ? (x * 2) : (x + m);
+                const otherBranch = (x > limit) ? (x + m) : (x * 2);
+                generated.push(buildSingleChoiceQuestion({
+                    id: 17,
+                    title: 'Что выведет программа?',
+                    code: `int x = ${x};\nif (x > ${limit})\n    cout << x * 2;\nelse\n    cout << x + ${m};`,
+                    maxPoints: 2,
+                    correctVal: correct,
+                    distractors: [otherBranch, x, x * m]
+                }));
+            }
+
+            // 18. Условный оператор (2 балла): максимум из двух чисел
+            {
+                const a = randInt(2, 15);
+                let b = randInt(2, 15);
+                if (a === b) b += 3;
+                const correct = (a > b) ? a : b;
+                const wrong = (a > b) ? b : a;
+                generated.push(buildSingleChoiceQuestion({
+                    id: 18,
+                    title: `Что выведет программа при a = ${a} и b = ${b}?`,
+                    code: `int a = ${a}, b = ${b};\nif (a > b)\n    cout << a;\nelse\n    cout << b;`,
+                    maxPoints: 2,
+                    correctVal: correct,
+                    distractors: [wrong, a + b, Math.abs(a - b)]
+                }));
+            }
+
+            // 19. Запись математического выражения с квадратным корнем на языке C++ (ручной ввод)
+            {
+                const k = randInt(2, 9);
+                const m = randInt(2, 7);
+                const sqrtHtml = (expr) =>
+                    `<span style="display:inline-flex;align-items:baseline;font-family:'Times New Roman',Georgia,serif;">` +
+                    `<span style="font-size:1.25em;line-height:1;margin-right:1px;">√</span>` +
+                    `<span style="border-top:1.5px solid currentColor;padding:1px 4px 0 2px;line-height:1.15;">${expr}</span>` +
+                    `</span>`;
+
+                const templates = [
+                    {
+                        mathHtml: `${sqrtHtml(`a + ${k}`)} &minus; ${m}ab`,
+                        mathPlain: `√(a + ${k}) - ${m}ab`,
+                        displayCorrect: `sqrt(a + ${k}) - ${m} * a * b`,
+                        acceptedNormalized: [
+                            `sqrt(a+${k})-${m}*a*b`,
+                            `sqrt(a+${k})-${m}*b*a`,
+                            `sqrt(${k}+a)-${m}*a*b`,
+                            `pow(a+${k},0.5)-${m}*a*b`,
+                            `pow(a+${k},1.0/2)-${m}*a*b`,
+                            `pow(a+${k},1/2.0)-${m}*a*b`
+                        ]
+                    },
+                    {
+                        mathHtml: `${sqrtHtml(`a &minus; ${k}`)} + ${m}ab`,
+                        mathPlain: `√(a - ${k}) + ${m}ab`,
+                        displayCorrect: `sqrt(a - ${k}) + ${m} * a * b`,
+                        acceptedNormalized: [
+                            `sqrt(a-${k})+${m}*a*b`,
+                            `sqrt(a-${k})+${m}*b*a`,
+                            `${m}*a*b+sqrt(a-${k})`,
+                            `pow(a-${k},0.5)+${m}*a*b`,
+                            `pow(a-${k},1.0/2)+${m}*a*b`,
+                            `pow(a-${k},1/2.0)+${m}*a*b`
+                        ]
+                    },
+                    {
+                        mathHtml: `${m}ab + ${sqrtHtml(`a + ${k}`)}`,
+                        mathPlain: `${m}ab + √(a + ${k})`,
+                        displayCorrect: `${m} * a * b + sqrt(a + ${k})`,
+                        acceptedNormalized: [
+                            `${m}*a*b+sqrt(a+${k})`,
+                            `${m}*b*a+sqrt(a+${k})`,
+                            `sqrt(a+${k})+${m}*a*b`,
+                            `${m}*a*b+pow(a+${k},0.5)`,
+                            `${m}*a*b+pow(a+${k},1.0/2)`,
+                            `${m}*a*b+pow(a+${k},1/2.0)`
+                        ]
+                    }
+                ];
+                const tpl = pickRandom(templates);
+                generated.push({
+                    id: 19,
+                    type: 'text',
+                    title: 'Запишите данное математическое выражение на языке C++:',
+                    mathHtml: tpl.mathHtml,
+                    mathPlain: tpl.mathPlain,
+                    code: null,
+                    maxPoints: 1,
+                    displayCorrect: tpl.displayCorrect,
+                    acceptedNormalized: tpl.acceptedNormalized
+                });
+            }
+
+            // 20. Написание команды if / else на C++ (ручной ввод, 2 балла)
+            {
+                const condVal = randInt(1, 15);
+                const incVal = randInt(2, 9);
+                const divVal = randInt(2, 6);
+
+                generated.push({
+                    id: 20,
+                    type: 'text',
+                    multiline: true,
+                    inputLabel: 'Напишите команду на языке C++:',
+                    title: `Напишите команду: если x не равно ${condVal}, то увеличь x на ${incVal}, иначе уменьшь y в ${divVal} раза.`,
+                    code: null,
+                    maxPoints: 2,
+                    displayCorrect: `if (x != ${condVal}) { x = x + ${incVal}; } else { y = y / ${divVal}; }`,
+                    customValidator: (rawInput) => {
+                        const s = String(rawInput || '').replace(/\s+/g, '');
+                        const condVariants = [`x!=${condVal}`, `${condVal}!=x`];
+                        const thenVariants = [`x=x+${incVal}`, `x=${incVal}+x`, `x+=${incVal}`];
+                        const elseVariants = [`y=y/${divVal}`, `y/=${divVal}`];
+
+                        const validSet = new Set();
+                        for (const c of condVariants) {
+                            for (const t of thenVariants) {
+                                for (const e of elseVariants) {
+                                    const tForms = [t, `${t};`, `{${t}}`, `{${t};}`];
+                                    const eForms = [e, `${e};`, `{${e}}`, `{${e};}`];
+                                    for (const tf of tForms) {
+                                        for (const ef of eForms) {
+                                            validSet.add(`if(${c})${tf}else${ef}`);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        return validSet.has(s);
+                    }
+                });
+            }
+
+            return generated;
+        }
+
+        // ==================== ПОДСВЕТКА КОДА C++ ====================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlightCpp(code) {
+            if (!code) return '';
+            let html = escapeHtml(code);
+            // Строки
+            html = html.replace(/(&quot;.*?&quot;|".*?")/g, '<span class="cpp-str">$1</span>');
+            // Ключевые слова
+            html = html.replace(/\b(if|else|return)\b/g, '<span class="cpp-kw">$1</span>');
+            // Типы данных
+            html = html.replace(/\b(int|float|double|char|bool|void)\b/g, '<span class="cpp-type">$1</span>');
+            // Встроенные функции и потоки
+            html = html.replace(/\b(cout|cin|pow|sqrt)\b/g, '<span class="cpp-fn">$1</span>');
+            // Числа
+            html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="cpp-num">$1</span>');
+            return html;
+        }
+
+        // ==================== ЗАПУСК И НАВИГАЦИЯ ТЕСТА ====================
+        function startTest() {
+            if (!accessState.isOpen) {
+                applyAccessStateToUI(false);
+                return;
+            }
+
+            const fullName = inputFullName.value.trim();
+            const group = inputGroup.value.trim();
+
+            if (fullName.length < 2 || group.length < 1) {
+                startErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            studentInfo = { fullName, group };
+            questions = generateTestQuestions();
+            userAnswers = questions.map(q => {
+                if (q.type === 'multiple') return [];
+                if (q.type === 'text') return '';
+                return null;
+            });
+            currentQuestionIndex = 0;
+            elapsedSeconds = 0;
+            startTime = Date.now();
+
+            // Обновление шапки
+            document.getElementById('header-student-name').textContent = studentInfo.fullName;
+            document.getElementById('header-student-group').textContent = `Группа: ${studentInfo.group}`;
+            const headerControls = document.getElementById('header-test-controls');
+            headerControls.classList.remove('hidden');
+            headerControls.classList.add('flex');
+
+            // Переключение экранов
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-test').classList.remove('hidden');
+
+            startTimer();
+            renderQuestionNavGrid();
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function formatDuration(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-display').textContent = formatDuration(elapsedSeconds);
+        }
+
+        function isQuestionAnswered(idx) {
+            const q = questions[idx];
+            const ans = userAnswers[idx];
+            if (q && q.type === 'text') return typeof ans === 'string' && ans.trim().length > 0;
+            if (Array.isArray(ans)) return ans.length > 0;
+            return ans !== null && ans !== undefined;
+        }
+
+        function normalizeCppExpr(str) {
+            return String(str || '')
+                .replace(/\s+/g, '')
+                .replace(/;+$/g, '')
+                .replace(/−/g, '-');
+        }
+
+        function renderQuestionNavGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            grid.innerHTML = '';
+
+            let answeredTotal = 0;
+            questions.forEach((q, idx) => {
+                const answered = isQuestionAnswered(idx);
+                if (answered) answeredTotal++;
+
+                const isCurrent = idx === currentQuestionIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    currentQuestionIndex = idx;
+                    renderCurrentQuestion();
+                };
+
+                let classes = 'h-9 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer border ';
+                if (isCurrent) {
+                    classes += 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300 scale-105';
+                } else if (answered) {
+                    classes += 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100';
+                } else {
+                    classes += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                }
+                btn.className = classes;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('answered-count').textContent = answeredTotal;
+            const percent = Math.round((answeredTotal / questions.length) * 100);
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+        }
+
+        function renderCurrentQuestion() {
+            const q = questions[currentQuestionIndex];
+            const ans = userAnswers[currentQuestionIndex];
+
+            document.getElementById('q-number-label').textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+            document.getElementById('q-title').textContent = q.title;
+
+            // Математическая формула (если есть)
+            const mathWrapper = document.getElementById('q-math-wrapper');
+            if (q.mathHtml) {
+                mathWrapper.innerHTML = q.mathHtml;
+                mathWrapper.classList.remove('hidden');
+            } else {
+                mathWrapper.innerHTML = '';
+                mathWrapper.classList.add('hidden');
+            }
+
+            // Бейдж баллов
+            const ptsText = q.type === 'multiple'
+                ? 'Макс. 3 балла (+1 / −1)'
+                : `Вес вопроса: ${q.maxPoints} ${q.maxPoints === 1 ? 'балл' : 'балла'}`;
+            document.getElementById('question-points-badge').textContent = ptsText;
+
+            // Код C++
+            const codeWrapper = document.getElementById('q-code-wrapper');
+            const codeBlock = document.getElementById('q-code-block');
+            if (q.code) {
+                codeBlock.innerHTML = highlightCpp(q.code);
+                codeWrapper.classList.remove('hidden');
+            } else {
+                codeBlock.innerHTML = '';
+                codeWrapper.classList.add('hidden');
+            }
+
+            // Подсказка для множественного выбора
+            const multiHint = document.getElementById('q-multi-hint');
+            if (q.type === 'multiple') {
+                multiHint.classList.remove('hidden');
+            } else {
+                multiHint.classList.add('hidden');
+            }
+
+            // Рендер вариантов ответа или поля ручного ввода
+            const optionsList = document.getElementById('q-options-list');
+            const textInputWrapper = document.getElementById('q-text-input-wrapper');
+            const textLabel = document.getElementById('q-text-label');
+            const textInput = document.getElementById('q-text-answer');
+            const textareaInput = document.getElementById('q-textarea-answer');
+
+            if (q.type === 'text') {
+                optionsList.innerHTML = '';
+                optionsList.classList.add('hidden');
+                textInputWrapper.classList.remove('hidden');
+                textLabel.textContent = q.inputLabel || 'Введите выражение на языке C++:';
+
+                if (q.multiline) {
+                    textInput.classList.add('hidden');
+                    textareaInput.classList.remove('hidden');
+                    textareaInput.value = typeof ans === 'string' ? ans : '';
+                    textareaInput.oninput = (e) => {
+                        userAnswers[currentQuestionIndex] = e.target.value;
+                        renderQuestionNavGrid();
+                    };
+                } else {
+                    textareaInput.classList.add('hidden');
+                    textInput.classList.remove('hidden');
+                    textInput.value = typeof ans === 'string' ? ans : '';
+                    textInput.oninput = (e) => {
+                        userAnswers[currentQuestionIndex] = e.target.value;
+                        renderQuestionNavGrid();
+                    };
+                }
+            } else {
+                textInputWrapper.classList.add('hidden');
+                optionsList.classList.remove('hidden');
+                optionsList.innerHTML = '';
+
+                q.options.forEach((optText, optIdx) => {
+                    const isSelected = q.type === 'multiple'
+                        ? Array.isArray(ans) && ans.includes(optIdx)
+                        : ans === optIdx;
+
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.onclick = () => selectOption(optIdx);
+
+                    card.className = `w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
+                        isSelected
+                            ? 'border-blue-600 bg-blue-50/70 shadow-xs'
+                            : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'
+                    }`;
+
+                    // Индикатор выбора (чекбокс для multiple, радио-кружок для single)
+                    const indicator = q.type === 'multiple'
+                        ? `<span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 bg-white'
+                          }">
+                            ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                           </span>`
+                        : `<span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected ? 'border-blue-600 bg-white' : 'border-slate-300 bg-white'
+                          }">
+                            ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>' : ''}
+                           </span>`;
+
+                    card.innerHTML = `
+                        ${indicator}
+                        <span class="font-mono text-sm sm:text-base font-medium text-slate-800 break-words">${escapeHtml(optText)}</span>
+                    `;
+                    optionsList.appendChild(card);
+                });
+            }
+
+            // Кнопки Назад / Далее / Завершить
+            document.getElementById('btn-prev-q').disabled = currentQuestionIndex === 0;
+            const btnNext = document.getElementById('btn-next-q');
+            const btnFinishLast = document.getElementById('btn-finish-last');
+
+            if (currentQuestionIndex === questions.length - 1) {
+                btnNext.classList.add('hidden');
+                btnFinishLast.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnFinishLast.classList.add('hidden');
+            }
+
+            renderQuestionNavGrid();
+        }
+
+        function selectOption(optIdx) {
+            const q = questions[currentQuestionIndex];
+            if (q.type === 'multiple') {
+                const current = Array.isArray(userAnswers[currentQuestionIndex])
+                    ? [...userAnswers[currentQuestionIndex]]
+                    : [];
+                const pos = current.indexOf(optIdx);
+                if (pos === -1) {
+                    current.push(optIdx);
+                } else {
+                    current.splice(pos, 1);
+                }
+                current.sort((a, b) => a - b);
+                userAnswers[currentQuestionIndex] = current;
+            } else {
+                userAnswers[currentQuestionIndex] = optIdx;
+            }
+            renderCurrentQuestion();
+        }
+
+        function navigateQuestion(delta) {
+            const nextIdx = currentQuestionIndex + delta;
+            if (nextIdx >= 0 && nextIdx < questions.length) {
+                currentQuestionIndex = nextIdx;
+                renderCurrentQuestion();
+            }
+        }
+
+        // ==================== ЗАВЕРШЕНИЕ ТЕСТА И РАСЧЁТ РЕЗУЛЬТАТОВ ====================
+        function requestFinishTest() {
+            const unansweredCount = questions.reduce((acc, _, idx) => acc + (isQuestionAnswered(idx) ? 0 : 1), 0);
+            if (unansweredCount > 0) {
+                document.getElementById('confirm-modal-text').textContent =
+                    `У вас осталось без ответа вопросов: ${unansweredCount} из ${questions.length}. Неотвеченные задания будут оценены в 0 баллов. Завершить тест и скачать PDF с результатами?`;
+                document.getElementById('confirm-modal').classList.remove('hidden');
+            } else {
+                finishTest();
+            }
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function confirmAndFinish() {
+            closeConfirmModal();
+            finishTest();
+        }
+
+        function calculateGrade(percent) {
+            if (percent >= 96) return '10';
+            if (percent >= 90) return '9';
+            if (percent >= 74) return '8';
+            if (percent >= 58) return '7';
+            if (percent >= 42) return '6';
+            if (percent >= 25) return '5';
+            return 'Ниже проходного уровня';
+        }
+
+        function evaluateTest() {
+            let totalScore = 0;
+            let maxTotalScore = 0;
+
+            const details = questions.map((q, idx) => {
+                const ans = userAnswers[idx];
+                maxTotalScore += q.maxPoints;
+                let earned = 0;
+                let status = 'unanswered'; // 'correct' | 'partial' | 'wrong' | 'unanswered'
+
+                if (q.type === 'multiple') {
+                    const selected = Array.isArray(ans) ? ans : [];
+                    if (selected.length === 0) {
+                        earned = 0;
+                        status = 'unanswered';
+                    } else {
+                        let raw = 0;
+                        selected.forEach(sIdx => {
+                            if (q.correctIndices.includes(sIdx)) raw += 1;
+                            else raw -= 1;
+                        });
+                        earned = Math.max(0, raw);
+                        if (earned === q.maxPoints && selected.length === q.correctIndices.length) {
+                            status = 'correct';
+                        } else if (earned > 0) {
+                            status = 'partial';
+                        } else {
+                            status = 'wrong';
+                        }
+                    }
+                } else if (q.type === 'text') {
+                    const rawText = typeof ans === 'string' ? ans.trim() : '';
+                    if (!rawText) {
+                        earned = 0;
+                        status = 'unanswered';
+                    } else if (typeof q.customValidator === 'function') {
+                        if (q.customValidator(rawText)) {
+                            earned = q.maxPoints;
+                            status = 'correct';
+                        } else {
+                            earned = 0;
+                            status = 'wrong';
+                        }
+                    } else {
+                        const norm = normalizeCppExpr(rawText);
+                        if (q.acceptedNormalized.includes(norm)) {
+                            earned = q.maxPoints;
+                            status = 'correct';
+                        } else {
+                            earned = 0;
+                            status = 'wrong';
+                        }
+                    }
+                } else {
+                    if (ans === null || ans === undefined) {
+                        earned = 0;
+                        status = 'unanswered';
+                    } else if (ans === q.correctIndices[0]) {
+                        earned = q.maxPoints;
+                        status = 'correct';
+                    } else {
+                        earned = 0;
+                        status = 'wrong';
+                    }
+                }
+
+                totalScore += earned;
+
+                let userAnswerTexts;
+                let correctAnswerTexts;
+
+                if (q.type === 'text') {
+                    const rawText = typeof ans === 'string' ? ans.trim() : '';
+                    userAnswerTexts = rawText ? [rawText] : ['Нет ответа'];
+                    correctAnswerTexts = [q.displayCorrect];
+                } else if (q.type === 'multiple') {
+                    userAnswerTexts = Array.isArray(ans) && ans.length > 0 ? ans.map(i => q.options[i]) : ['Нет ответа'];
+                    correctAnswerTexts = q.correctIndices.map(i => q.options[i]);
+                } else {
+                    userAnswerTexts = ans !== null && ans !== undefined ? [q.options[ans]] : ['Нет ответа'];
+                    correctAnswerTexts = q.correctIndices.map(i => q.options[i]);
+                }
+
+                return {
+                    question: q,
+                    earned,
+                    maxPoints: q.maxPoints,
+                    status,
+                    userAnswerTexts,
+                    correctAnswerTexts
+                };
+            });
+
+            const percent = maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 100) : 0;
+            const grade = calculateGrade(percent);
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return {
+                student: { ...studentInfo },
+                dateStr,
+                durationStr: formatDuration(elapsedSeconds),
+                totalScore,
+                maxTotalScore,
+                percent,
+                grade,
+                details
+            };
+        }
+
+        function finishTest() {
+            clearInterval(timerInterval);
+            elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+
+            lastEvaluation = evaluateTest();
+
+            // Скрываем панель в шапке и экран теста
+            const headerControls = document.getElementById('header-test-controls');
+            headerControls.classList.add('hidden');
+            headerControls.classList.remove('flex');
+            document.getElementById('screen-test').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            renderResultsScreen(lastEvaluation);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Автоматическое формирование и скачивание PDF
+            setTimeout(() => {
+                generateAndDownloadPDF();
+            }, 350);
+        }
+
+        function renderResultsScreen(ev) {
+            document.getElementById('res-fullname').textContent = ev.student.fullName;
+            document.getElementById('res-group').textContent = ev.student.group;
+            document.getElementById('res-date').textContent = ev.dateStr;
+            document.getElementById('res-duration').textContent = ev.durationStr;
+            document.getElementById('res-score').textContent = ev.totalScore;
+            document.getElementById('res-max-score').textContent = ev.maxTotalScore;
+            document.getElementById('res-percent').textContent = `${ev.percent}%`;
+            document.getElementById('res-grade').textContent = ev.grade;
+
+            if (!accessState.isOpen) {
+                document.getElementById('btn-restart-new').classList.add('hidden');
+            }
+
+            const list = document.getElementById('results-breakdown-list');
+            list.innerHTML = '';
+
+            ev.details.forEach((item, idx) => {
+                const badgeMap = {
+                    correct: { text: `Верно (+${item.earned} из ${item.maxPoints})`, cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+                    partial: { text: `Частично (+${item.earned} из ${item.maxPoints})`, cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+                    wrong: { text: `Неверно (0 из ${item.maxPoints})`, cls: 'bg-rose-100 text-rose-800 border-rose-200' },
+                    unanswered: { text: `Без ответа (0 из ${item.maxPoints})`, cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+                };
+                const badge = badgeMap[item.status];
+
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
+
+                const codeHtml = item.question.code
+                    ? `<pre class="bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm p-3.5 rounded-lg overflow-x-auto">${highlightCpp(item.question.code)}</pre>`
+                    : '';
+
+                const mathHtml = item.question.mathHtml
+                    ? `<div class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-base sm:text-lg font-serif text-slate-900">${item.question.mathHtml}</div>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="font-bold text-slate-900 text-sm sm:text-base">
+                            <span class="text-blue-600 mr-1">${idx + 1}.</span> ${escapeHtml(item.question.title)}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${badge.cls} shrink-0">${badge.text}</span>
+                    </div>
+                    ${mathHtml}
+                    ${codeHtml}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm pt-1">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <div class="text-slate-500 font-semibold mb-1">Ответ студента:</div>
+                            <div class="font-mono font-semibold ${item.status === 'correct' ? 'text-emerald-700' : item.status === 'unanswered' ? 'text-slate-500 italic' : 'text-rose-700'}">
+                                ${item.userAnswerTexts.map(t => escapeHtml(t)).join('<br>')}
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <div class="text-slate-500 font-semibold mb-1">Правильный ответ:</div>
+                            <div class="font-mono font-semibold text-emerald-700">
+                                ${item.correctAnswerTexts.map(t => escapeHtml(t)).join('<br>')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function restartNewVariant() {
+            document.getElementById('screen-results').classList.add('hidden');
+            if (!accessState.isOpen) {
+                document.getElementById('screen-locked').classList.remove('hidden');
+            } else {
+                document.getElementById('screen-start').classList.remove('hidden');
+                validateStartForm();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== ГЕНЕРАЦИЯ И АВТОСКАЧИВАНИЕ PDF ====================
+        function buildPrintablePdfHtml(ev) {
+            const rowsHtml = ev.details.map((item, idx) => {
+                const statusColors = {
+                    correct: 'color: #047857; background: #ecfdf5; border-color: #a7f3d0;',
+                    partial: 'color: #b45309; background: #fffbeb; border-color: #fde68a;',
+                    wrong: 'color: #be123c; background: #fff1f2; border-color: #fecdd3;',
+                    unanswered: 'color: #475569; background: #f1f5f9; border-color: #cbd5e1;'
+                };
+                const statusLabels = {
+                    correct: 'Верно',
+                    partial: 'Частично',
+                    wrong: 'Ошибка',
+                    unanswered: 'Нет ответа'
+                };
+
+                const codeSnippet = item.question.code
+                    ? `<div style="margin-top: 6px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: pre-wrap; color: #1e293b;">${escapeHtml(item.question.code)}</div>`
+                    : '';
+
+                const mathSnippet = item.question.mathHtml
+                    ? `<div style="margin-top: 6px; padding: 4px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; display: inline-block; font-size: 14px; color: #0f172a;">${item.question.mathHtml}</div>`
+                    : '';
+
+                return `
+                    <div class="pdf-page-break" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #ffffff;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">
+                                ${idx + 1}. ${escapeHtml(item.question.title)}
+                            </div>
+                            <div style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; border: 1px solid; white-space: nowrap; ${statusColors[item.status]}">
+                                ${statusLabels[item.status]} (${item.earned}/${item.maxPoints} б.)
+                            </div>
+                        </div>
+                        ${mathSnippet}
+                        ${codeSnippet}
+                        <div style="display: flex; gap: 12px; margin-top: 8px; font-size: 11.5px;">
+                            <div style="flex: 1; background: #f8fafc; padding: 6px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                <span style="color: #64748b; font-weight: 600;">Ответ студента:</span><br>
+                                <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: ${item.status === 'correct' ? '#047857' : '#be123c'};">
+                                    ${item.userAnswerTexts.map(t => escapeHtml(t)).join('; ')}
+                                </span>
+                            </div>
+                            <div style="flex: 1; background: #f0fdf4; padding: 6px 8px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                                <span style="color: #166534; font-weight: 600;">Правильный ответ:</span><br>
+                                <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #047857;">
+                                    ${item.correctAnswerTexts.map(t => escapeHtml(t)).join('; ')}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #2563eb;">Протокол итогового тестирования</div>
+                        <h1 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0;">Итоговый тест по программированию на C++</h1>
+                    </div>
+                    <div style="background: #1e3a8a; color: #ffffff; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; padding: 8px 14px; border-radius: 8px;">
+                        C++
+                    </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12.5px;">
+                    <tr>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; background: #f8fafc; width: 28%; font-weight: 600; color: #475569;">Фамилия, имя:</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">${escapeHtml(ev.student.fullName)}</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; background: #f8fafc; width: 20%; font-weight: 600; color: #475569;">Группа:</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">${escapeHtml(ev.student.group)}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; color: #475569;">Дата и время:</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; color: #0f172a;">${escapeHtml(ev.dateStr)}</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; color: #475569;">Время прохождения:</td>
+                        <td style="padding: 8px 12px; border: 1px solid #cbd5e1; font-family: 'JetBrains Mono', monospace; color: #0f172a;">${escapeHtml(ev.durationStr)}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 700; color: #1e3a8a;">Набрано баллов:</td>
+                        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 800; font-size: 14px; color: #1e3a8a;">
+                            ${ev.totalScore} из ${ev.maxTotalScore} (${ev.percent}%)
+                        </td>
+                        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 700; color: #1e3a8a;">Итоговая оценка:</td>
+                        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 800; font-size: 14px; color: #1e3a8a;">
+                            ${escapeHtml(ev.grade)}
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Детализация ответов по заданиям:</div>
+                ${rowsHtml}
+            `;
+        }
+
+        async function generateAndDownloadPDF() {
+            if (!lastEvaluation) return;
+
+            const spinner = document.getElementById('pdf-spinner');
+            const doneIcon = document.getElementById('pdf-done-icon');
+            const statusTitle = document.getElementById('pdf-status-title');
+            const statusSub = document.getElementById('pdf-status-sub');
+            const banner = document.getElementById('pdf-status-banner');
+
+            spinner.classList.remove('hidden');
+            doneIcon.classList.add('hidden');
+            banner.className = 'bg-blue-50 border border-blue-200 text-blue-900 px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+            statusTitle.textContent = 'Формирование и скачивание PDF-отчёта...';
+            statusSub.textContent = 'Пожалуйста, подождите пару секунд, файл загрузится автоматически.';
+
+            const container = document.getElementById('pdf-report-container');
+            container.innerHTML = buildPrintablePdfHtml(lastEvaluation);
+
+            const safeName = lastEvaluation.student.fullName.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]+/g, '_');
+            const safeGroup = lastEvaluation.student.group.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]+/g, '_');
+            const fileName = `Тест_CPP_${safeGroup}_${safeName}.pdf`;
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: fileName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            try {
+                await html2pdf().set(opt).from(container).save();
+                spinner.classList.add('hidden');
+                doneIcon.classList.remove('hidden');
+                banner.className = 'bg-emerald-50 border border-emerald-200 text-emerald-900 px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+                statusTitle.textContent = `PDF-отчёт «${fileName}» успешно сформирован и скачан!`;
+                statusSub.textContent = 'Если загрузка не началась автоматически, нажмите кнопку «Скачать PDF повторно».';
+            } catch (err) {
+                console.error('Ошибка генерации PDF:', err);
+                spinner.classList.add('hidden');
+                banner.className = 'bg-rose-50 border border-rose-200 text-rose-900 px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+                statusTitle.textContent = 'Не удалось автоматически сохранить PDF.';
+                statusSub.textContent = 'Нажмите «Скачать PDF повторно» или воспользуйтесь печатью страницы (Ctrl+P).';
+            }
+        }
+
+        // Загрузка сохранённого статуса доступа при старте страницы
+        loadAccessState();
+    </script>
+</body>
+</html>
