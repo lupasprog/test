@@ -6,6 +6,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Библиотека генерации QR-кода для быстрого подключения телефонов -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Резервный канал связи в реальном времени (MQTT over WebSocket) для мгновенной доставки с телефонов -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <!-- Подключение красивых шрифтов Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -352,6 +354,10 @@
                     <span id="roomBadge" class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-300/30 text-[10px] sm:text-xs font-mono text-amber-200" title="Код текущей праздничной комнаты">
                         #2026
                     </span>
+                    <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800/70 border border-white/15 text-[10px] text-slate-300" title="Статус связи с телефонами">
+                        <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="syncStatusText">Подключение...</span>
+                    </span>
                 </div>
                 <p class="text-[11px] sm:text-xs text-sky-200/75 hidden sm:block">
                     Нажмите на крупную снежинку, чтобы прочитать пожелание, или запустите свою с телефона
@@ -687,12 +693,17 @@
             </div>
 
             <!-- Информация о комнате -->
-            <div class="flex items-center justify-center gap-2 mb-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
                 <span class="text-xs text-slate-400">Код комнаты:</span>
                 <span id="modalRoomCode" class="px-3 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-sm font-bold text-amber-300">2026</span>
                 <button id="createNewRoomBtn" class="text-xs text-sky-300 hover:text-sky-200 underline ml-2 cursor-pointer" title="Создать новую отдельную комнату для своей компании">
                     Новая комната
                 </button>
+            </div>
+
+            <!-- Предупреждение, если страница открыта во внутреннем предпросмотре -->
+            <div id="previewEnvWarning" class="hidden mb-3 p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 text-left">
+                ⚠️ Вы открыли страницу в окне предпросмотра. Чтобы телефоны могли открыть эту же комнату по QR-коду, убедитесь, что ссылка доступна по сети или откройте страницу в отдельной вкладке браузера.
             </div>
 
             <!-- Ссылка и кнопка копирования -->
@@ -906,6 +917,9 @@
         let currentUser = null;
         let unsubscribeRoom = null;
         let broadcastChannel = null;
+        let mqttClient = null;
+        let cloudConnected = false;
+        let mqttConnected = false;
 
         let formState = {
             pattern: 'classic',
@@ -914,6 +928,22 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
+        function updateSyncIndicator() {
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+            if (!dot || !text) return;
+
+            if (cloudConnected || mqttConnected) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                text.textContent = 'Онлайн';
+                text.className = 'text-emerald-200';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                text.textContent = 'Локально';
+                text.className = 'text-amber-200';
+            }
+        }
+
         function updateRoomLabels() {
             document.getElementById('roomBadge').textContent = `#${roomCode}`;
             document.getElementById('remoteRoomCode').textContent = `#${roomCode}`;
@@ -921,10 +951,24 @@
         }
 
         function getShareUrl() {
-            const url = new URL(window.location.href);
-            url.searchParams.set('room', roomCode);
-            url.searchParams.set('mode', 'remote');
-            return url.toString();
+            let baseHref = window.location.href;
+            // Если страница запущена внутри iframe/srcdoc, пытаемся взять URL родительского окна
+            try {
+                if (window.location.protocol === 'about:' || window.location.href.startsWith('blob:')) {
+                    if (window.parent && window.parent.location && window.parent.location.href.startsWith('http')) {
+                        baseHref = window.parent.location.href;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const url = new URL(baseHref);
+                url.searchParams.set('room', roomCode);
+                url.searchParams.set('mode', 'remote');
+                return url.toString();
+            } catch (e) {
+                return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}&mode=remote`;
+            }
         }
 
         // Локальное сохранение как резерв и для мгновенного отклика
@@ -962,8 +1006,80 @@
                             target[event.data.field] = event.data.value;
                             if (selectedWishId === target.id) refreshModalReactions(target);
                         }
+                    } else if (event.data && event.data.type === 'SYNC_REQUEST') {
+                        if (wishes.length > 0) {
+                            broadcastChannel.postMessage({ type: 'SYNC_STATE', wishes });
+                        }
+                    } else if (event.data && event.data.type === 'SYNC_STATE' && Array.isArray(event.data.wishes)) {
+                        mergeIncomingWishes(event.data.wishes, false);
                     }
                 };
+                // Запрашиваем существующие снежинки у открытых вкладок
+                broadcastChannel.postMessage({ type: 'SYNC_REQUEST' });
+            }
+        }
+
+        // Подключение к публичному WebSocket-брокеру (MQTT) для 100% доставки с любых телефонов на общий экран
+        function setupMqttRealtime() {
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch (e) {}
+                mqttClient = null;
+            }
+            if (typeof mqtt === 'undefined') return;
+
+            try {
+                const clientId = 'ny_sky_' + Math.random().toString(16).slice(2, 10);
+                const topicBase = `newyear_wish_sky_v1/${appId}/${roomCode}`;
+
+                mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                    clientId,
+                    clean: true,
+                    connectTimeout: 8000,
+                    reconnectPeriod: 3000
+                });
+
+                mqttClient.on('connect', () => {
+                    mqttConnected = true;
+                    updateSyncIndicator();
+                    mqttClient.subscribe(`${topicBase}/#`, { qos: 1 }, () => {
+                        // Запрашиваем у общего экрана актуальный список снежинок
+                        mqttClient.publish(`${topicBase}/sync_req`, JSON.stringify({ from: clientId }));
+                    });
+                });
+
+                mqttClient.on('message', (topic, payload) => {
+                    try {
+                        const data = JSON.parse(payload.toString());
+                        if (topic.endsWith('/new_wish') && data && data.wish) {
+                            mergeIncomingWishes([data.wish], true);
+                        } else if (topic.endsWith('/reaction') && data && data.wishId) {
+                            const target = wishes.find(w => w.id === data.wishId);
+                            if (target && typeof data.value === 'number' && data.value > (target[data.field] || 0)) {
+                                target[data.field] = data.value;
+                                saveLocalFallback();
+                                if (selectedWishId === target.id) refreshModalReactions(target);
+                            }
+                        } else if (topic.endsWith('/sync_req') && data.from !== clientId) {
+                            if (wishes.length > 0) {
+                                mqttClient.publish(`${topicBase}/sync_res`, JSON.stringify({ wishes }));
+                            }
+                        } else if (topic.endsWith('/sync_res') && Array.isArray(data.wishes)) {
+                            mergeIncomingWishes(data.wishes, false);
+                        }
+                    } catch (e) {}
+                });
+
+                mqttClient.on('offline', () => {
+                    mqttConnected = false;
+                    updateSyncIndicator();
+                });
+
+                mqttClient.on('error', () => {
+                    mqttConnected = false;
+                    updateSyncIndicator();
+                });
+            } catch (e) {
+                console.warn('MQTT резервный канал недоступен:', e);
             }
         }
 
@@ -1007,6 +1123,7 @@
         async function initRealtimeSync() {
             updateRoomLabels();
             setupBroadcastChannel();
+            setupMqttRealtime();
 
             // Сначала загружаем локальные/стартовые снежинки, чтобы небо не было пустым ни секунды
             const initialLocal = loadLocalFallback();
@@ -1037,10 +1154,11 @@
                     }
                 }
             } catch (err) {
-                console.warn('Работаем в автономном режиме синхронизации:', err);
+                console.warn('Работаем через WebSocket/локальную синхронизацию:', err);
             }
 
             isInitialSyncDone = true;
+            updateSyncIndicator();
         }
 
         function subscribeToRoomCollection() {
@@ -1051,6 +1169,9 @@
             const colRef = collection(db, 'artifacts', appId, 'public', 'data', `sky_room_${roomCode}`);
 
             unsubscribeRoom = onSnapshot(colRef, (snapshot) => {
+                cloudConnected = true;
+                updateSyncIndicator();
+
                 const remoteList = [];
                 snapshot.forEach((docSnap) => {
                     remoteList.push({ id: docSnap.id, ...docSnap.data() });
@@ -1065,11 +1186,13 @@
                 isInitialSyncDone = true;
             }, (error) => {
                 console.warn('Ошибка подписки Firestore:', error);
+                cloudConnected = false;
+                updateSyncIndicator();
                 isInitialSyncDone = true;
             });
         }
 
-        // Публикация новой снежинки в облако (Firestore) + локально
+        // Публикация новой снежинки в облако (Firestore + WebSocket MQTT + локально)
         async function publishNewWish(newWish) {
             // 1. Мгновенно добавляем локально
             knownWishIds.add(newWish.id);
@@ -1083,13 +1206,21 @@
                 broadcastChannel.postMessage({ type: 'NEW_WISH', wish: newWish });
             }
 
-            // 2. Отправляем в Firestore для всех телефонов и общего экрана
+            // 2. Отправляем по WebSocket MQTT (мгновенная доставка с телефонов на общий экран)
+            if (mqttClient && mqttConnected) {
+                try {
+                    const topicBase = `newyear_wish_sky_v1/${appId}/${roomCode}`;
+                    mqttClient.publish(`${topicBase}/new_wish`, JSON.stringify({ wish: newWish }), { qos: 1 });
+                } catch (e) {}
+            }
+
+            // 3. Отправляем в Firestore для постоянного хранения
             if (db && currentUser) {
                 try {
                     const docRef = doc(db, 'artifacts', appId, 'public', 'data', `sky_room_${roomCode}`, newWish.id);
                     await setDoc(docRef, newWish);
                 } catch (e) {
-                    console.warn('Не удалось записать снежинку в облако:', e);
+                    console.warn('Не удалось записать снежинку в Firestore:', e);
                 }
             }
         }
@@ -1110,6 +1241,17 @@
                     field,
                     value: wish[field]
                 });
+            }
+
+            if (mqttClient && mqttConnected) {
+                try {
+                    const topicBase = `newyear_wish_sky_v1/${appId}/${roomCode}`;
+                    mqttClient.publish(`${topicBase}/reaction`, JSON.stringify({
+                        wishId,
+                        field,
+                        value: wish[field]
+                    }));
+                } catch (e) {}
             }
 
             if (db && currentUser && !wishId.startsWith('default_')) {
@@ -1451,6 +1593,16 @@
             document.getElementById('shareUrlInput').value = shareUrl;
             const container = document.getElementById('qrcodeContainer');
             container.innerHTML = '';
+
+            // Показываем подсказку, если страница открыта во внутреннем предпросмотре (about:srcdoc или localhost)
+            const warningEl = document.getElementById('previewEnvWarning');
+            if (warningEl) {
+                if (shareUrl.startsWith('about:') || shareUrl.startsWith('blob:') || shareUrl.includes('localhost') || shareUrl.includes('127.0.0.1')) {
+                    warningEl.classList.remove('hidden');
+                } else {
+                    warningEl.classList.add('hidden');
+                }
+            }
 
             if (typeof QRCode !== 'undefined') {
                 qrInstance = new QRCode(container, {
