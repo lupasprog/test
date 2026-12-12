@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Небо Желаний — Общий новогодний экран и запуск с телефонов</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Библиотека генерации QR-кода для быстрого подключения телефонов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Подключение красивых шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые настройки и запрет выделения для атмосферы */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        input, textarea {
+            user-select: text;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            background-image: linear-gradient(180deg, #050814 0%, #0d1633 45%, #191d42 75%, #232954 100%);
+            height: 100vh;
+            width: 100vw;
+            color: #ffffff;
+        }
+
+        /* Северное сияние (Aurora Borealis) */
+        .aurora-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.65;
+            filter: blur(45px);
+        }
+
+        .aurora-beam {
+            position: absolute;
+            width: 140%;
+            height: 100%;
+            top: -20%;
+            left: -20%;
+            background: linear-gradient(
+                115deg,
+                transparent 15%,
+                rgba(45, 212, 191, 0.28) 32%,
+                rgba(139, 92, 246, 0.25) 50%,
+                rgba(56, 189, 248, 0.25) 68%,
+                transparent 85%
+            );
+            animation: auroraFlow 18s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+
+        .aurora-beam-2 {
+            position: absolute;
+            width: 130%;
+            height: 90%;
+            top: -10%;
+            left: -15%;
+            background: linear-gradient(
+                245deg,
+                transparent 20%,
+                rgba(52, 211, 153, 0.22) 40%,
+                rgba(244, 114, 182, 0.16) 60%,
+                transparent 80%
+            );
+            animation: auroraFlow2 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraFlow {
+            0% { transform: translateX(-8%) rotate(-3deg) scaleY(1); }
+            50% { transform: translateX(6%) rotate(2deg) scaleY(1.15); }
+            100% { transform: translateX(-4%) rotate(-1deg) scaleY(0.95); }
+        }
+
+        @keyframes auroraFlow2 {
+            0% { transform: translateX(7%) rotate(2deg) scale(1.05); }
+            100% { transform: translateX(-9%) rotate(-3deg) scale(0.95); }
+        }
+
+        /* Гирлянда вверху экрана */
+        .garland-wire {
+            position: fixed;
+            top: -12px;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            z-index: 25;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+        }
+
+        .bulb-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bulb-socket {
+            width: 8px;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 2px;
+            margin-top: 10px;
+        }
+
+        .bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: twinkleBulb 2.5s infinite ease-in-out;
+        }
+
+        @keyframes twinkleBulb {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+
+        /* Стеклянные панели */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .glass-modal {
+            background: rgba(13, 21, 42, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Крупные интерактивные снежинки с пожеланиями */
+        .wish-snowflake {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+            will-change: transform, left, top;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wish-snowflake:hover {
+            transform: scale(1.25) !important;
+            z-index: 22;
+        }
+
+        /* Анимация взлета новой снежинки на общем экране */
+        @keyframes launchSnowflake {
+            0% {
+                transform: translateY(100vh) scale(0.3) rotate(0deg);
+                opacity: 0;
+            }
+            60% {
+                opacity: 1;
+                transform: translateY(-25px) scale(1.38) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) scale(1) rotate(360deg);
+            }
+        }
+
+        .snowflake-launch {
+            animation: launchSnowflake 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Бейдж "Только что с телефона!" над новой снежинкой */
+        .new-badge {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #090d16;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+            animation: badgePulse 1.5s infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes badgePulse {
+            from { transform: translateX(-50%) scale(0.95); }
+            to { transform: translateX(-50%) scale(1.06); }
+        }
+
+        /* Эффект салюта/вспышки при появлении новой снежинки */
+        @keyframes burstRing {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        .burst-effect {
+            position: fixed;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #fde047;
+            box-shadow: 0 0 30px #fbbf24, inset 0 0 20px #38bdf8;
+            pointer-events: none;
+            z-index: 28;
+            animation: burstRing 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Мерцание окон в домиках */
+        .window-glow {
+            animation: windowFlicker 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes windowFlicker {
+            0%, 85%, 100% { opacity: 0.95; }
+            90% { opacity: 0.65; }
+            95% { opacity: 1; }
+        }
+
+        /* Мерцание огоньков на праздничной ёлке */
+        .tree-ornament-glow {
+            animation: treeTwinkle 2.4s infinite alternate ease-in-out;
+        }
+
+        @keyframes treeTwinkle {
+            0% { opacity: 0.65; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .tree-star-pulse {
+            animation: starPulse 3s infinite alternate ease-in-out;
+            transform-origin: center;
+        }
+
+        @keyframes starPulse {
+            0% { opacity: 0.85; filter: drop-shadow(0 0 8px #fde047); }
+            100% { opacity: 1; filter: drop-shadow(0 0 18px #fbbf24) drop-shadow(0 0 30px #f59e0b); }
+        }
+
+        /* Кастомный скроллбар для длинных пожеланий */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+        }
+
+        /* Анимация модальных окон */
+        .modal-enter {
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.92) translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Пульсация кнопки добавления */
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
+            transition: all 0.3s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.65);
+            transform: translateY(-2px);
+        }
+
+        /* Стилизация контейнера QR-кода */
+        #qrcodeContainer img, #qrcodeContainer canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="relative font-sans antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+    <!-- 1. Северное сияние -->
+    <div class="aurora-container">
+        <div class="aurora-beam"></div>
+        <div class="aurora-beam-2"></div>
+    </div>
+
+    <!-- 2. Фоновый Canvas: мерцающие звезды и мягкий фоновый снегопад -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[2]"></canvas>
+
+    <!-- 3. Праздничная гирлянда сверху -->
+    <div id="garland" class="garland-wire" aria-hidden="true"></div>
+
+    <!-- 4. Верхняя панель управления (Header) -->
+    <header class="relative z-30 flex flex-wrap items-center justify-between gap-3 px-4 pt-7 pb-3 sm:px-8 max-w-7xl mx-auto pointer-events-none">
+        <!-- Логотип и название -->
+        <div class="pointer-events-auto flex items-center gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl glass-panel flex items-center justify-center text-amber-300 shadow-lg border border-amber-300/30">
+                <svg class="w-6 h-6 animate-spin" style="animation-duration: 24s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07M12 6l-2-2m2 2l2-2M12 18l-2 2m2-2l2 2M6 12l-2-2m2 2l-2 2M18 12l2-2m-2 2l2 2"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-serif text-xl sm:text-3xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-amber-200 drop-shadow">
+                        Небо Желаний
+                    </h1>
+                    <span id="roomBadge" class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-300/30 text-[10px] sm:text-xs font-mono text-amber-200" title="Код текущей праздничной комнаты">
+                        #2026
+                    </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-sky-200/75 hidden sm:block">
+                    Нажмите на крупную снежинку, чтобы прочитать пожелание, или запустите свою с телефона
+                </p>
+            </div>
+        </div>
+
+        <!-- Правые виджеты: Подключить телефоны (QR), Режим пульта, Счетчик, Чудо, Звук -->
+        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5">
+            <!-- Кнопка подключения телефонов (QR-код) -->
+            <button id="openQrModalBtn" class="glass-panel hover:bg-amber-400/20 active:scale-95 transition-all px-3 py-2 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-200 border border-amber-300/35 cursor-pointer" title="Подключить телефоны гостей по QR-коду">
+                <span>📱</span>
+                <span class="hidden md:inline">Подключить телефоны</span>
+                <span class="md:hidden">QR</span>
+            </button>
+
+            <!-- Переключатель режима: Общее небо / Пульт гостя -->
+            <button id="toggleRemoteBtn" class="glass-panel hover:bg-white/15 active:scale-95 transition-all px-3 py-2 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-medium text-sky-100 border border-sky-300/25 cursor-pointer" title="Переключить вид: Общий экран или Пульт для запуска с телефона">
+                <span id="remoteModeIcon">🎛️</span>
+                <span id="remoteModeLabel" class="hidden lg:inline">Пульт гостя</span>
+            </button>
+
+            <!-- Счетчик снежинок -->
+            <div class="glass-panel px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm" title="Всего пожеланий в небе">
+                <span class="text-sky-300">❄️</span>
+                <span id="wishCounter" class="font-semibold text-amber-300 text-sm sm:text-base">0</span>
+            </div>
+
+            <!-- Кнопка "Пожелание дня" -->
+            <button id="randomWishBtn" class="glass-panel hover:bg-white/15 active:scale-95 transition-all px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-medium text-sky-100 border border-sky-300/25 cursor-pointer" title="Открыть случайное пожелание">
+                <span>✨</span>
+                <span class="hidden xl:inline">Пожелание дня</span>
+            </button>
+
+            <!-- Кнопка звука (Web Audio API) -->
+            <button id="soundToggleBtn" class="glass-panel hover:bg-white/15 active:scale-95 transition-all p-2 sm:p-2.5 rounded-2xl text-sky-200 border border-white/15 cursor-pointer" title="Включить/выключить волшебный перезвон">
+                <svg id="soundIconOff" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+                <svg id="soundIconOn" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 5. Контейнер для интерактивных снежинок с пожеланиями -->
+    <main id="skyContainer" class="fixed inset-0 z-10 overflow-hidden"></main>
+
+    <!-- Подсказка, когда небо еще пустое и ждет первую снежинку -->
+    <div id="emptySkyHint" class="fixed inset-x-0 top-1/3 -translate-y-1/2 z-[8] pointer-events-none flex flex-col items-center justify-center px-4 text-center transition-opacity duration-500">
+        <div class="glass-panel px-6 py-4 rounded-3xl max-w-md border border-white/15 shadow-2xl">
+            <p class="font-serif text-xl sm:text-2xl text-amber-200 mb-1">Небо готово к чудесам ✨</p>
+            <p class="text-xs sm:text-sm text-sky-100/80">
+                Нажмите <span class="text-amber-300 font-semibold">«Загадать желание»</span> или подключите телефоны гостей по QR-коду, чтобы запустить первую снежинку!
+            </p>
+        </div>
+    </div>
+
+    <!-- 5.5. МОБИЛЬНЫЙ РЕЖИМ «ПУЛЬТ ГОСТЯ» (удобный запуск снежинок прямо с телефона на общий экран) -->
+    <section id="mobileRemotePanel" class="fixed inset-x-0 top-20 bottom-4 z-20 hidden px-4 overflow-y-auto flex-col items-center justify-start sm:justify-center">
+        <div class="glass-modal w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-300/30 my-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Комната <span id="remoteRoomCode" class="font-mono font-bold">#2026</span>
+                    </span>
+                    <h2 class="font-serif text-2xl font-bold text-white mt-1">Пульт запуска снежинки</h2>
+                </div>
+                <button id="switchToSkyBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-sky-200 border border-white/15 cursor-pointer">
+                    Смотреть небо 🌌
+                </button>
+            </div>
+
+            <form id="remoteWishForm" class="space-y-3.5">
+                <!-- Живое превью снежинки -->
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/60 border border-white/10">
+                    <div id="remotePreviewSnowflake" class="w-12 h-12 shrink-0 flex items-center justify-center transition-all duration-300"></div>
+                    <div class="text-xs text-slate-300">
+                        <p class="font-semibold text-white">Ваша снежинка</p>
+                        <p class="text-[11px] text-slate-400">Появится крупной и светящейся на общем экране</p>
+                    </div>
+                </div>
+
+                <!-- Выбор узора -->
+                <div>
+                    <label class="block text-[11px] font-medium text-sky-200 mb-1.5">1. Узор снежинки</label>
+                    <div id="remotePatternSelector" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+
+                <!-- Выбор цвета -->
+                <div>
+                    <label class="block text-[11px] font-medium text-sky-200 mb-1.5">2. Цвет свечения</label>
+                    <div id="remoteColorSelector" class="grid grid-cols-2 gap-1.5"></div>
+                </div>
+
+                <!-- Имя -->
+                <div>
+                    <input type="text" id="remoteAuthorInput" maxlength="32" placeholder="Ваше имя (например: Алексей)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-300 transition">
+                </div>
+
+                <!-- Пожелание -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="remoteWishTextInput" class="text-[11px] font-medium text-sky-200">Пожелание на общий экран</label>
+                        <span id="remoteCharCount" class="text-[10px] text-slate-400">0 / 220</span>
+                    </div>
+                    <textarea id="remoteWishTextInput" rows="3" maxlength="220" required placeholder="Напишите поздравление или мечту..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-300 transition resize-none"></textarea>
+                    <p id="remoteErrorMsg" class="text-xs text-rose-400 mt-1 hidden">Напишите текст пожелания ✨</p>
+                </div>
+
+                <button type="submit" class="w-full btn-glow bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200 text-slate-950 font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                    <span>Запустить на общий экран</span>
+                    <span>🚀</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 6. Нижняя плавающая панель с главной кнопкой добавления -->
+    <div id="bottomLaunchBar" class="fixed bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-4 flex justify-center">
+        <button id="openCreateModalBtn" class="btn-glow group relative w-full sm:w-auto px-7 py-3.5 sm:px-9 sm:py-4 rounded-full bg-gradient-to-r from-amber-300 via-amber-200 to-yellow-100 text-slate-950 font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer active:scale-95">
+            <span class="text-lg sm:text-xl transition-transform duration-500 group-hover:rotate-90">❄️</span>
+            <span>Загадать желание</span>
+        </button>
+    </div>
+
+    <!-- 7. Зимний пейзаж на переднем плане внизу экрана (SVG: сугробы, нарядная праздничная ёлка, ели, уютные домики) -->
+    <div class="fixed bottom-0 left-0 w-full pointer-events-none z-[5] leading-none">
+        <svg class="w-full h-36 sm:h-48 md:h-56 preserve-3d" viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="snowHillBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e293b"/>
+                    <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <linearGradient id="snowHillFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="35%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#475569"/>
+                </linearGradient>
+                <linearGradient id="festiveTreeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0f5132"/>
+                    <stop offset="55%" stop-color="#064e3b"/>
+                    <stop offset="100%" stop-color="#022c22"/>
+                </linearGradient>
+                <filter id="warmGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                    <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- Дальний заснеженный холм -->
+            <path d="M0,185 Q280,135 620,180 T1240,160 L1440,175 L1440,260 L0,260 Z" fill="url(#snowHillBack)" opacity="0.85"/>
+
+            <!-- Силуэты заснеженных елей (слева) -->
+            <g fill="#0b1324" transform="translate(0, 40)">
+                <polygon points="75,155 100,85 125,155"/>
+                <polygon points="80,130 100,70 120,130"/>
+                <polygon points="86,105 100,55 114,105"/>
+
+                <polygon points="130,165 150,105 170,165"/>
+                <polygon points="135,140 150,90 165,140"/>
+
+                <polygon points="290,160 318,80 346,160"/>
+                <polygon points="296,132 318,65 340,132"/>
+                <polygon points="303,105 318,48 333,105"/>
+            </g>
+
+            <!-- Уютный домик 1 (слева) -->
+            <g transform="translate(185, 152)">
+                <circle cx="38" cy="-12" r="4" fill="#94a3b8" opacity="0.35"/>
+                <circle cx="43" cy="-21" r="5.5" fill="#94a3b8" opacity="0.22"/>
+                <rect x="34" y="-4" width="7" height="14" fill="#0f172a"/>
+                <rect x="6" y="16" width="44" height="30" fill="#0f172a"/>
+                <polygon points="0,18 28,-2 56,18" fill="#090d16"/>
+                <path d="M0,18 L28,-2 L56,18" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <rect x="14" y="24" width="10" height="10" rx="1.5" fill="#fbbf24" filter="url(#warmGlow)" class="window-glow"/>
+                <rect x="32" y="24" width="10" height="10" rx="1.5" fill="#f59e0b" filter="url(#warmGlow)" class="window-glow" style="animation-delay: 1.5s;"/>
+            </g>
+
+            <!-- ГЛАВНАЯ НАРЯДНАЯ ПРАЗДНИЧНАЯ ЁЛКА (справа от центра, чтобы не перекрывать кнопку снизу) -->
+            <g transform="translate(930, 18)">
+                <!-- Мягкое золотистое свечение вокруг ёлки -->
+                <ellipse cx="70" cy="115" rx="68" ry="85" fill="#fbbf24" opacity="0.08" filter="url(#warmGlow)"/>
+                <!-- Ствол -->
+                <rect x="61" y="176" width="18" height="22" rx="2" fill="#3f2314"/>
+                <!-- Ярусы пушистой хвои -->
+                <polygon points="10,180 70,104 130,180" fill="url(#festiveTreeGrad)"/>
+                <polygon points="20,142 70,72 120,142" fill="url(#festiveTreeGrad)"/>
+                <polygon points="30,104 70,42 110,104" fill="url(#festiveTreeGrad)"/>
+                <polygon points="42,68 70,22 98,68" fill="url(#festiveTreeGrad)"/>
+
+                <!-- Легкий снежок на лапах ёлки -->
+                <path d="M12,179 Q30,173 46,178 M94,178 Q112,173 128,179" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M22,141 Q38,136 52,140 M88,140 Q104,136 118,141" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M33,103 Q46,99 58,102 M82,102 Q95,99 107,103" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/>
+
+                <!-- Светящиеся гирлянды на ёлке -->
+                <path d="M44,64 Q70,76 96,64" stroke="#fde047" stroke-width="2" fill="none" stroke-dasharray="3 4" filter="url(#warmGlow)"/>
+                <path d="M32,100 Q70,116 108,100" stroke="#38bdf8" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
+                <path d="M22,138 Q70,158 118,138" stroke="#f472b6" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
+                <path d="M13,174 Q70,194 127,174" stroke="#fbbf24" stroke-width="2.4" fill="none" stroke-dasharray="4 5" filter="url(#warmGlow)"/>
+
+                <!-- Разноцветные ёлочные шары -->
+                <circle cx="58" cy="54" r="4" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow"/>
+                <circle cx="81" cy="58" r="3.8" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.5s;"/>
+                <circle cx="48" cy="90" r="4.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1s;"/>
+                <circle cx="72" cy="84" r="4.5" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.4s;"/>
+                <circle cx="92" cy="92" r="4.2" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.3s;"/>
+                <circle cx="38" cy="128" r="5" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.8s;"/>
+                <circle cx="64" cy="122" r="4.8" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.7s;"/>
+                <circle cx="88" cy="126" r="5" fill="#34d399" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.1s;"/>
+                <circle cx="105" cy="132" r="4.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.4s;"/>
+                <circle cx="28" cy="166" r="5.5" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.3s;"/>
+                <circle cx="54" cy="160" r="5.2" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.6s;"/>
+                <circle cx="82" cy="162" r="5.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.9s;"/>
+                <circle cx="110" cy="167" r="5.2" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.9s;"/>
+
+                <!-- Сияющая Вифлеемская звезда на макушке -->
+                <g class="tree-star-pulse">
+                    <polygon points="70,3 74,14 86,14 76,21 80,32 70,25 60,32 64,21 54,14 66,14" fill="#fde047" stroke="#fef08a" stroke-width="1"/>
+                </g>
+
+                <!-- Подарки под ёлкой -->
+                <g transform="translate(34, 182)">
+                    <rect x="0" y="4" width="18" height="14" rx="2" fill="#e11d48"/>
+                    <rect x="7" y="4" width="4" height="14" fill="#fde047"/>
+                    <rect x="0" y="9" width="18" height="3.5" fill="#fde047"/>
+                </g>
+                <g transform="translate(86, 180)">
+                    <rect x="0" y="4" width="22" height="16" rx="2" fill="#0284c7"/>
+                    <rect x="9" y="4" width="4" height="16" fill="#fbbf24"/>
+                    <rect x="0" y="10" width="22" height="3.5" fill="#fbbf24"/>
+                </g>
+            </g>
+
+            <!-- Силуэты заснеженных елей (справа) -->
+            <g fill="#0b1324" transform="translate(0, 40)">
+                <polygon points="1095,160 1120,88 1145,160"/>
+                <polygon points="1101,134 1120,72 1139,134"/>
+
+                <polygon points="1265,162 1290,92 1315,162"/>
+                <polygon points="1271,136 1290,76 1309,136"/>
+
+                <polygon points="1325,168 1345,112 1365,168"/>
+            </g>
+
+            <!-- Уютный домик 2 (справа) -->
+            <g transform="translate(1165, 158)">
+                <rect x="8" y="14" width="46" height="32" fill="#0f172a"/>
+                <polygon points="2,16 31,-4 60,16" fill="#090d16"/>
+                <path d="M2,16 L31,-4 L60,16" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <rect x="16" y="22" width="11" height="11" rx="1.5" fill="#fbbf24" filter="url(#warmGlow)" class="window-glow" style="animation-delay: 0.8s;"/>
+                <rect x="35" y="22" width="11" height="11" rx="1.5" fill="#fde047" filter="url(#warmGlow)" class="window-glow" style="animation-delay: 2.3s;"/>
+            </g>
+
+            <!-- Передний снежный покров -->
+            <path d="M0,205 Q360,170 720,202 T1440,190 L1440,260 L0,260 Z" fill="url(#snowHillFront)"/>
+        </svg>
+    </div>
+
+    <!-- 8. МОДАЛЬНОЕ ОКНО: Просмотр пожелания при клике на снежинку -->
+    <div id="viewWishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="glass-modal modal-enter relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center overflow-hidden">
+            <!-- Фоновое свечение внутри карточки -->
+            <div id="modalGlowHalo" class="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full opacity-25 blur-3xl pointer-events-none"></div>
+
+            <!-- Кнопка закрытия -->
+            <button id="closeViewModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer" aria-label="Закрыть">
+                ✕
+            </button>
+
+            <!-- Иконка снежинки -->
+            <div id="viewSnowflakeIcon" class="w-16 h-16 mx-auto mb-4 flex items-center justify-center"></div>
+
+            <!-- Текст пожелания -->
+            <p id="viewWishText" class="font-serif text-xl sm:text-2xl italic leading-relaxed text-white mb-4 px-2">
+                «Пусть в новом году сбудутся самые светлые мечты!»
+            </p>
+
+            <!-- Автор и дата -->
+            <div class="flex flex-col items-center gap-0.5 mb-6">
+                <span id="viewWishAuthor" class="text-sm font-semibold text-amber-300">— Добрый Волшебник</span>
+                <span id="viewWishDate" class="text-[11px] text-slate-400">Новогодняя ночь</span>
+            </div>
+
+            <!-- Кнопки реакций (Сердечко, Огонек, Искры) в реальном времени -->
+            <div class="flex items-center justify-center gap-2.5 pt-4 border-t border-white/10">
+                <button id="likeHeartBtn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/50 transition active:scale-95 cursor-pointer">
+                    <span class="text-lg">❤️</span>
+                    <span id="heartCount" class="text-sm font-semibold text-rose-200">0</span>
+                </button>
+                <button id="likeFireBtn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-amber-500/25 border border-white/10 hover:border-amber-400/50 transition active:scale-95 cursor-pointer">
+                    <span class="text-lg">🔥</span>
+                    <span id="fireCount" class="text-sm font-semibold text-amber-200">0</span>
+                </button>
+                <button id="likeSparkleBtn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-sky-500/25 border border-white/10 hover:border-sky-400/50 transition active:scale-95 cursor-pointer">
+                    <span class="text-lg">✨</span>
+                    <span id="sparkleCount" class="text-sm font-semibold text-sky-200">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8.5. МОДАЛЬНОЕ ОКНО: Подключить телефоны (QR-код и управление комнатой) -->
+    <div id="qrConnectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="glass-modal modal-enter relative w-full max-w-md rounded-3xl p-6 sm:p-8 text-center">
+            <button id="closeQrModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer" aria-label="Закрыть">
+                ✕
+            </button>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-medium mb-2">
+                <span>📱</span>
+                <span>Синхронизация в реальном времени</span>
+            </div>
+
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                Запуск снежинок с телефонов
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 mb-5">
+                Наведите камеру телефона на QR-код, чтобы открыть пульт и отправить свою снежинку прямо на этот экран
+            </p>
+
+            <!-- Контейнер QR-кода -->
+            <div class="bg-white p-4 rounded-2xl inline-block shadow-xl mb-4">
+                <div id="qrcodeContainer" class="w-44 h-44 flex items-center justify-center"></div>
+            </div>
+
+            <!-- Информация о комнате -->
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <span class="text-xs text-slate-400">Код комнаты:</span>
+                <span id="modalRoomCode" class="px-3 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-sm font-bold text-amber-300">2026</span>
+                <button id="createNewRoomBtn" class="text-xs text-sky-300 hover:text-sky-200 underline ml-2 cursor-pointer" title="Создать новую отдельную комнату для своей компании">
+                    Новая комната
+                </button>
+            </div>
+
+            <!-- Ссылка и кнопка копирования -->
+            <div class="flex items-center gap-2 p-2 rounded-2xl bg-slate-900/80 border border-white/15">
+                <input id="shareUrlInput" type="text" readonly class="w-full bg-transparent text-xs text-slate-300 px-2 focus:outline-none select-all">
+                <button id="copyShareUrlBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs transition active:scale-95 cursor-pointer">
+                    Скопировать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. МОДАЛЬНОЕ ОКНО: Добавление новой снежинки с пожеланием -->
+    <div id="createWishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="glass-modal modal-enter relative w-full max-w-lg rounded-3xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto">
+            <!-- Кнопка закрытия -->
+            <button id="closeCreateModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer" aria-label="Закрыть">
+                ✕
+            </button>
+
+            <div class="text-center mb-5">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-amber-200">
+                    Создайте свою снежинку
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Отправьте теплое пожелание в ночное новогоднее небо
+                </p>
+            </div>
+
+            <form id="wishForm" class="space-y-4">
+                <!-- Предпросмотр снежинки в реальном времени -->
+                <div class="flex flex-col items-center justify-center py-3 rounded-2xl bg-slate-900/60 border border-white/10">
+                    <div id="previewSnowflake" class="w-16 h-16 flex items-center justify-center transition-all duration-300"></div>
+                    <span class="text-[11px] text-slate-400 mt-1">Ваша уникальная снежинка</span>
+                </div>
+
+                <!-- Выбор узора снежинки -->
+                <div>
+                    <label class="block text-xs font-medium text-sky-200 mb-2">1. Выберите узор снежинки</label>
+                    <div id="patternSelector" class="grid grid-cols-4 gap-2">
+                        <!-- Заполняется скриптом -->
+                    </div>
+                </div>
+
+                <!-- Выбор цвета свечения -->
+                <div>
+                    <label class="block text-xs font-medium text-sky-200 mb-2">2. Цвет волшебного свечения</label>
+                    <div id="colorSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <!-- Заполняется скриптом -->
+                    </div>
+                </div>
+
+                <!-- Имя автора -->
+                <div>
+                    <label for="authorInput" class="block text-xs font-medium text-sky-200 mb-1.5">Ваше имя</label>
+                    <input type="text" id="authorInput" maxlength="32" placeholder="Например: Елена или Тайный Санта"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-300 focus:ring-1 focus:ring-amber-300 transition">
+                </div>
+
+                <!-- Текст пожелания -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="wishTextInput" class="text-xs font-medium text-sky-200">Новогоднее пожелание</label>
+                        <span id="charCount" class="text-[11px] text-slate-400">0 / 220</span>
+                    </div>
+                    <textarea id="wishTextInput" rows="3" maxlength="220" required placeholder="Напишите добрые слова, мечту или поздравление для всех..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-300 focus:ring-1 focus:ring-amber-300 transition resize-none"></textarea>
+                    <p id="formErrorMsg" class="text-xs text-rose-400 mt-1 hidden">Пожалуйста, напишите текст пожелания ✨</p>
+                </div>
+
+                <!-- Кнопка отправки -->
+                <button type="submit" class="w-full btn-glow bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200 text-slate-950 font-semibold py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer active:scale-98 mt-2">
+                    <span>Отпустить снежинку в небо</span>
+                    <span>✨</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомление (Toast) вместо alert() -->
+    <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+        <div class="glass-panel px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-200 border border-amber-300/30 flex items-center gap-2 shadow-xl">
+            <span>✨</span>
+            <span id="toastText">Ваша снежинка взлетела в небо!</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, increment, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * ============================================================================
+         * 1. ДАННЫЕ, КОНФИГУРАЦИЯ И УПРАВЛЕНИЕ КОМНАТОЙ
+         * ============================================================================
+         */
+        const urlParams = new URLSearchParams(window.location.search);
+        let roomCode = (urlParams.get('room') || '2026').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16) || '2026';
+        const isMobileDevice = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const startInRemoteMode = urlParams.get('mode') === 'remote' || (isMobileDevice && urlParams.get('view') !== 'sky');
+
+        function getStorageKey() {
+            return `new_year_sky_wishes_room_${roomCode}_v2`;
+        }
+
+        // Палитра свечения снежинок
+        const GLOW_COLORS = [
+            {
+                id: 'ice',
+                name: 'Ледяной синий',
+                hex: '#7dd3fc',
+                shadow: 'drop-shadow(0 0 10px rgba(125, 211, 252, 0.95)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.7))',
+                badgeBg: 'bg-sky-400/20 border-sky-300/50 text-sky-200',
+                dot: '#38bdf8'
+            },
+            {
+                id: 'gold',
+                name: 'Золотой',
+                hex: '#fde047',
+                shadow: 'drop-shadow(0 0 10px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 22px rgba(245, 158, 11, 0.7))',
+                badgeBg: 'bg-amber-400/20 border-amber-300/50 text-amber-200',
+                dot: '#fbbf24'
+            },
+            {
+                id: 'rose',
+                name: 'Розовый рассвет',
+                hex: '#f9a8d4',
+                shadow: 'drop-shadow(0 0 10px rgba(249, 168, 212, 0.95)) drop-shadow(0 0 22px rgba(244, 114, 182, 0.7))',
+                badgeBg: 'bg-pink-400/20 border-pink-300/50 text-pink-200',
+                dot: '#f472b6'
+            },
+            {
+                id: 'emerald',
+                name: 'Изумрудный',
+                hex: '#6ee7b7',
+                shadow: 'drop-shadow(0 0 10px rgba(110, 231, 183, 0.95)) drop-shadow(0 0 22px rgba(52, 211, 153, 0.7))',
+                badgeBg: 'bg-emerald-400/20 border-emerald-300/50 text-emerald-200',
+                dot: '#34d399'
+            }
+        ];
+
+        // 4 уникальных векторных узора для крупных снежинок с пожеланиями
+        const SNOWFLAKE_PATTERNS = [
+            {
+                id: 'classic',
+                name: 'Классика',
+                svg: (color) => `
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M32 4v56M4 32h56M12.2 12.2l39.6 39.6M51.8 12.2L12.2 51.8"/>
+                        <path d="M32 12l-5-5m5 5l5-5M32 52l-5 5m5-5l5 5M12 32l-5-5m5 5l-5 5M52 32l5-5m-5 5l5 5"/>
+                        <path d="M18 18l-6-1m6 1l-1-6M46 46l6 1m-6-1l1 6M46 18l6-1m-6 1l1-6M18 46l-6 1m6-1l-1 6"/>
+                        <circle cx="32" cy="32" r="4" fill="${color}" fill-opacity="0.35"/>
+                    </svg>`
+            },
+            {
+                id: 'star',
+                name: 'Звёздная',
+                svg: (color) => `
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="32,4 37,23 56,18 41,32 56,46 37,41 32,60 27,41 8,46 23,32 8,18 27,23" fill="${color}" fill-opacity="0.16"/>
+                        <path d="M32 4v56M8 18l48 28M56 18L8 46"/>
+                        <circle cx="32" cy="32" r="5" fill="${color}" fill-opacity="0.5"/>
+                    </svg>`
+            },
+            {
+                id: 'crystal',
+                name: 'Кристалл',
+                svg: (color) => `
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="32,16 46,24 46,40 32,48 18,40 18,24" fill="${color}" fill-opacity="0.15"/>
+                        <path d="M32 4v60M7.8 18l48.4 28M56.2 18L7.8 46"/>
+                        <path d="M32 10l-4-4m4 4l4-4M32 54l-4 4m4-4l4 4M13 21l-5-1m5 1l-1-5M51 43l5 1m-5-1l1 5M51 21l5-1m-5 1l1-5M13 43l-5 1m5-1l-1 5"/>
+                    </svg>`
+            },
+            {
+                id: 'lace',
+                name: 'Ажурная',
+                svg: (color) => `
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round">
+                        <path d="M32 5v54M5 32h54M13 13l38 38M51 13L13 51"/>
+                        <circle cx="32" cy="32" r="11"/>
+                        <circle cx="32" cy="12" r="3" fill="${color}"/>
+                        <circle cx="32" cy="52" r="3" fill="${color}"/>
+                        <circle cx="12" cy="32" r="3" fill="${color}"/>
+                        <circle cx="52" cy="32" r="3" fill="${color}"/>
+                        <circle cx="18" cy="18" r="2.5" fill="${color}"/>
+                        <circle cx="46" cy="46" r="2.5" fill="${color}"/>
+                        <circle cx="46" cy="18" r="2.5" fill="${color}"/>
+                        <circle cx="18" cy="46" r="2.5" fill="${color}"/>
+                    </svg>`
+            }
+        ];
+
+        // Стартовые праздничные снежинки убраны: в небе летают только реальные пожелания гостей
+        const DEFAULT_WISHES = [];
+
+        /**
+         * ============================================================================
+         * 2. СИНХРОНИЗАЦИЯ В РЕАЛЬНОМ ВРЕМЕНИ (FIRESTORE + BROADCASTCHANNEL + LOCALSTORAGE)
+         * ============================================================================
+         */
+        let wishes = [];
+        let activeFlakes = [];
+        let knownWishIds = new Set();
+        let selectedWishId = null;
+        let isInitialSyncDone = false;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeRoom = null;
+        let broadcastChannel = null;
+
+        let formState = {
+            pattern: 'classic',
+            color: 'ice'
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        function updateRoomLabels() {
+            document.getElementById('roomBadge').textContent = `#${roomCode}`;
+            document.getElementById('remoteRoomCode').textContent = `#${roomCode}`;
+            document.getElementById('modalRoomCode').textContent = roomCode;
+        }
+
+        function getShareUrl() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', roomCode);
+            url.searchParams.set('mode', 'remote');
+            return url.toString();
+        }
+
+        // Локальное сохранение как резерв и для мгновенного отклика
+        function saveLocalFallback() {
+            try {
+                localStorage.setItem(getStorageKey(), JSON.stringify(wishes));
+            } catch (e) {}
+        }
+
+        function loadLocalFallback() {
+            try {
+                const raw = localStorage.getItem(getStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        // Фильтруем старые предустановленные демо-снежинки, если они оставались в кэше
+                        return parsed.filter(item => item && !String(item.id).startsWith('default_'));
+                    }
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        // Инициализация BroadcastChannel (для мгновенной синхронизации между вкладками одного браузера)
+        function setupBroadcastChannel() {
+            if (broadcastChannel) broadcastChannel.close();
+            if ('BroadcastChannel' in window) {
+                broadcastChannel = new BroadcastChannel(`new_year_sky_${roomCode}`);
+                broadcastChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === 'NEW_WISH') {
+                        mergeIncomingWishes([event.data.wish], true);
+                    } else if (event.data && event.data.type === 'REACTION_UPDATE') {
+                        const target = wishes.find(w => w.id === event.data.wishId);
+                        if (target) {
+                            target[event.data.field] = event.data.value;
+                            if (selectedWishId === target.id) refreshModalReactions(target);
+                        }
+                    }
+                };
+            }
+        }
+
+        // Объединение входящих пожеланий и запуск анимации для новых снежинок с телефонов
+        function mergeIncomingWishes(incomingList, animateNew = true) {
+            let addedAny = false;
+
+            for (const item of incomingList) {
+                const existingIndex = wishes.findIndex(w => w.id === item.id);
+                if (existingIndex === -1) {
+                    wishes.push(item);
+                    addedAny = true;
+
+                    if (!knownWishIds.has(item.id)) {
+                        knownWishIds.add(item.id);
+                        const isFromPhone = animateNew && isInitialSyncDone;
+                        createInteractiveSnowflake(item, isFromPhone);
+
+                        if (isFromPhone) {
+                            triggerBurstEffect(window.innerWidth / 2, window.innerHeight * 0.34);
+                            playMagicChord();
+                            showToast(`❄️ ${item.author} запустил(а) снежинку с телефона!`);
+                        }
+                    }
+                } else {
+                    // Обновляем счетчики реакций в реальном времени
+                    wishes[existingIndex] = { ...wishes[existingIndex], ...item };
+                    if (selectedWishId === item.id) {
+                        refreshModalReactions(wishes[existingIndex]);
+                    }
+                }
+            }
+
+            if (addedAny) {
+                saveLocalFallback();
+            }
+            updateCounter();
+        }
+
+        // Подключение к Firestore в реальном времени (с соблюдением всех правил безопасности)
+        async function initRealtimeSync() {
+            updateRoomLabels();
+            setupBroadcastChannel();
+
+            // Сначала загружаем локальные/стартовые снежинки, чтобы небо не было пустым ни секунды
+            const initialLocal = loadLocalFallback();
+            initialLocal.forEach(w => {
+                knownWishIds.add(w.id);
+                wishes.push(w);
+                createInteractiveSnowflake(w, false);
+            });
+            updateCounter();
+
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+
+                    if (currentUser && db) {
+                        subscribeToRoomCollection();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Работаем в автономном режиме синхронизации:', err);
+            }
+
+            isInitialSyncDone = true;
+        }
+
+        function subscribeToRoomCollection() {
+            if (!db || !currentUser) return;
+            if (unsubscribeRoom) unsubscribeRoom();
+
+            // Путь строго по правилу: /artifacts/{appId}/public/data/{collectionName}
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', `sky_room_${roomCode}`);
+
+            unsubscribeRoom = onSnapshot(colRef, (snapshot) => {
+                const remoteList = [];
+                snapshot.forEach((docSnap) => {
+                    remoteList.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Сортируем в памяти по времени создания
+                remoteList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                if (remoteList.length > 0) {
+                    mergeIncomingWishes(remoteList, isInitialSyncDone);
+                }
+                isInitialSyncDone = true;
+            }, (error) => {
+                console.warn('Ошибка подписки Firestore:', error);
+                isInitialSyncDone = true;
+            });
+        }
+
+        // Публикация новой снежинки в облако (Firestore) + локально
+        async function publishNewWish(newWish) {
+            // 1. Мгновенно добавляем локально
+            knownWishIds.add(newWish.id);
+            wishes.push(newWish);
+            saveLocalFallback();
+            updateCounter();
+            createInteractiveSnowflake(newWish, true);
+            triggerBurstEffect(window.innerWidth / 2, window.innerHeight * 0.34);
+
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({ type: 'NEW_WISH', wish: newWish });
+            }
+
+            // 2. Отправляем в Firestore для всех телефонов и общего экрана
+            if (db && currentUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', `sky_room_${roomCode}`, newWish.id);
+                    await setDoc(docRef, newWish);
+                } catch (e) {
+                    console.warn('Не удалось записать снежинку в облако:', e);
+                }
+            }
+        }
+
+        // Отправка реакции (❤️, 🔥, ✨) в реальном времени
+        async function sendReaction(wishId, field) {
+            const wish = wishes.find(w => w.id === wishId);
+            if (!wish) return;
+
+            wish[field] = (wish[field] || 0) + 1;
+            refreshModalReactions(wish);
+            saveLocalFallback();
+
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({
+                    type: 'REACTION_UPDATE',
+                    wishId,
+                    field,
+                    value: wish[field]
+                });
+            }
+
+            if (db && currentUser && !wishId.startsWith('default_')) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', `sky_room_${roomCode}`, wishId);
+                    await updateDoc(docRef, {
+                        [field]: increment(1)
+                    });
+                } catch (e) {
+                    console.warn('Ошибка обновления реакции в облаке:', e);
+                }
+            }
+        }
+
+        function updateCounter() {
+            const el = document.getElementById('wishCounter');
+            if (el) el.textContent = wishes.length;
+
+            const emptyHint = document.getElementById('emptySkyHint');
+            if (emptyHint) {
+                if (wishes.length === 0 && !isRemoteMode) {
+                    emptyHint.classList.remove('opacity-0');
+                } else {
+                    emptyHint.classList.add('opacity-0');
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. ПРАЗДНИЧНАЯ ГИРЛЯНДА ВВЕРХУ ЭКРАНА
+         * ============================================================================
+         */
+        function initGarland() {
+            const garland = document.getElementById('garland');
+            const bulbColors = [
+                { bg: '#fbbf24', glow: '0 0 12px #fbbf24, 0 0 24px #f59e0b' },
+                { bg: '#38bdf8', glow: '0 0 12px #38bdf8, 0 0 24px #0284c7' },
+                { bg: '#f472b6', glow: '0 0 12px #f472b6, 0 0 24px #db2777' },
+                { bg: '#34d399', glow: '0 0 12px #34d399, 0 0 24px #059669' }
+            ];
+            const count = Math.floor(window.innerWidth / 55);
+            garland.innerHTML = '';
+
+            for (let i = 0; i < count; i++) {
+                const color = bulbColors[i % bulbColors.length];
+                const delay = (i * 0.35) % 2.5;
+                const wrap = document.createElement('div');
+                wrap.className = 'bulb-wrap';
+                wrap.innerHTML = `
+                    <div class="bulb-socket"></div>
+                    <div class="bulb" style="background:${color.bg}; box-shadow:${color.glow}; animation-delay:${delay}s;"></div>
+                `;
+                garland.appendChild(wrap);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. ФОНОВЫЙ CANVAS: ТОЛЬКО МЕЛКИЕ ДЕЛИКАТНЫЕ СНЕЖИНКИ-ТОЧКИ (1.5–4 PX) И ЗВЕЗДЫ
+         * ============================================================================
+         */
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let stars = [];
+        let bgSnow = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            initStarsAndSnow();
+        }
+
+        function initStarsAndSnow() {
+            const area = bgCanvas.width * bgCanvas.height;
+            const starCount = Math.min(180, Math.floor(area / 7500));
+            const snowCount = Math.min(130, Math.floor(area / 10000));
+
+            stars = Array.from({ length: starCount }, () => ({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * (bgCanvas.height * 0.78),
+                r: Math.random() * 1.4 + 0.4,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            }));
+
+            // Исключительно мелкие, деликатные фоновые снежинки-точки (радиус 0.75–2.0 px => диаметр 1.5–4 px)
+            bgSnow = Array.from({ length: snowCount }, () => ({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                r: 0.75 + Math.random() * 1.25,
+                vy: Math.random() * 0.65 + 0.22,
+                vx: Math.random() * 0.35 - 0.175,
+                swayOffset: Math.random() * Math.PI * 2,
+                opacity: Math.random() * 0.48 + 0.18
+            }));
+        }
+
+        function renderBackground(time) {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // Мерцающие звезды
+            for (const s of stars) {
+                s.alpha += s.speed;
+                if (s.alpha > 1 || s.alpha < 0.15) s.speed = -s.speed;
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                bgCtx.fill();
+            }
+
+            // Мелкий деликатный фоновый снегопад (1.5–4 px)
+            for (const f of bgSnow) {
+                f.y += f.vy;
+                f.x += f.vx + Math.sin(time * 0.001 + f.swayOffset) * 0.22;
+
+                if (f.y > bgCanvas.height) {
+                    f.y = -4;
+                    f.x = Math.random() * bgCanvas.width;
+                }
+                if (f.x > bgCanvas.width) f.x = 0;
+                if (f.x < 0) f.x = bgCanvas.width;
+
+                bgCtx.beginPath();
+                bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(226, 232, 240, ${f.opacity})`;
+                bgCtx.fill();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. КРУПНЫЕ СВЕТЯЩИЕСЯ ЗАПУЩЕННЫЕ СНЕЖИНКИ С ПОЖЕЛАНИЯМИ (44–64 PX)
+         * ============================================================================
+         */
+        const skyContainer = document.getElementById('skyContainer');
+
+        function getPatternObj(patternId) {
+            return SNOWFLAKE_PATTERNS.find(p => p.id === patternId) || SNOWFLAKE_PATTERNS[0];
+        }
+
+        function getColorObj(colorId) {
+            return GLOW_COLORS.find(c => c.id === colorId) || GLOW_COLORS[0];
+        }
+
+        // Вспышка/салют при прилете снежинки с телефона
+        function triggerBurstEffect(x, y) {
+            const burst = document.createElement('div');
+            burst.className = 'burst-effect';
+            burst.style.left = `${x}px`;
+            burst.style.top = `${y}px`;
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 1150);
+        }
+
+        function createInteractiveSnowflake(wish, isNew = false) {
+            const pattern = getPatternObj(wish.pattern);
+            const color = getColorObj(wish.color);
+
+            const el = document.createElement('div');
+            el.className = 'wish-snowflake' + (isNew ? ' snowflake-launch' : '');
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-label', `Пожелание от ${wish.author}`);
+
+            // Крупный размер (44–64 px) ТОЛЬКО для запущенных снежинок с пожеланиями
+            const size = 44 + Math.floor(Math.random() * 21);
+            el.style.width = `${size}px`;
+            el.style.height = `${size}px`;
+            el.style.filter = color.shadow;
+
+            let badgeHtml = '';
+            if (isNew) {
+                badgeHtml = `<div class="new-badge">Только что с телефона!</div>`;
+            }
+
+            el.innerHTML = `${badgeHtml}${pattern.svg(color.hex)}`;
+
+            if (isNew) {
+                setTimeout(() => {
+                    const badge = el.querySelector('.new-badge');
+                    if (badge) badge.remove();
+                }, 9000);
+            }
+
+            const maxX = Math.max(60, window.innerWidth - size - 24);
+            const maxY = Math.max(180, window.innerHeight - 195);
+
+            const flakeObj = {
+                id: wish.id,
+                el: el,
+                x: isNew ? (window.innerWidth / 2 - size / 2 + (Math.random() - 0.5) * 140) : (16 + Math.random() * maxX),
+                y: isNew ? (window.innerHeight * 0.28) : (75 + Math.random() * (maxY - 85)),
+                speedY: 0.14 + Math.random() * 0.18,
+                swayAmp: 18 + Math.random() * 25,
+                swayFreq: 0.0006 + Math.random() * 0.0007,
+                phase: Math.random() * Math.PI * 2,
+                rotation: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 0.18,
+                isHovered: false,
+                size: size
+            };
+
+            el.addEventListener('mouseenter', () => {
+                flakeObj.isHovered = true;
+                playChimeNote(587.33, 0.04);
+            });
+            el.addEventListener('mouseleave', () => {
+                flakeObj.isHovered = false;
+            });
+
+            const openHandler = (e) => {
+                e.stopPropagation();
+                openViewWishModal(wish.id);
+                playChimeNote(880, 0.08);
+            };
+            el.addEventListener('click', openHandler);
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') openHandler(e);
+            });
+
+            skyContainer.appendChild(el);
+            activeFlakes.push(flakeObj);
+        }
+
+        function updateSnowflakesPhysics(time) {
+            const maxY = window.innerHeight - 145;
+            const maxX = window.innerWidth - 20;
+
+            for (const f of activeFlakes) {
+                const speedFactor = f.isHovered ? 0.1 : 1;
+
+                f.y += f.speedY * speedFactor;
+                f.rotation += f.rotSpeed * speedFactor;
+
+                if (f.y > maxY) {
+                    f.y = 68;
+                    f.x = 16 + Math.random() * Math.max(50, window.innerWidth - f.size - 32);
+                }
+
+                const swayX = Math.sin(time * f.swayFreq + f.phase) * f.swayAmp;
+                let drawX = f.x + swayX;
+                if (drawX < 8) drawX = 8;
+                if (drawX > maxX - f.size) drawX = maxX - f.size;
+
+                f.el.style.left = `${drawX}px`;
+                f.el.style.top = `${f.y}px`;
+                if (!f.isHovered) {
+                    f.el.style.transform = `rotate(${f.rotation}deg)`;
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. МОДАЛЬНОЕ ОКНО ПРОСМОТРА ПОЖЕЛАНИЯ И РЕАКЦИИ В РЕАЛЬНОМ ВРЕМЕНИ
+         * ============================================================================
+         */
+        const viewWishModal = document.getElementById('viewWishModal');
+
+        function refreshModalReactions(wish) {
+            document.getElementById('heartCount').textContent = wish.hearts || 0;
+            document.getElementById('fireCount').textContent = wish.fires || 0;
+            document.getElementById('sparkleCount').textContent = wish.sparkles || 0;
+        }
+
+        function openViewWishModal(wishId) {
+            const wish = wishes.find(w => w.id === wishId);
+            if (!wish) return;
+
+            selectedWishId = wishId;
+            const pattern = getPatternObj(wish.pattern);
+            const color = getColorObj(wish.color);
+
+            document.getElementById('viewSnowflakeIcon').innerHTML = pattern.svg(color.hex);
+            document.getElementById('viewSnowflakeIcon').style.filter = color.shadow;
+            document.getElementById('modalGlowHalo').style.backgroundColor = color.hex;
+            document.getElementById('viewWishText').textContent = `«${wish.text}»`;
+            document.getElementById('viewWishAuthor').textContent = `— ${wish.author || 'Тайный доброжелатель'}`;
+            document.getElementById('viewWishDate').textContent = wish.date || 'Новогодняя ночь';
+            refreshModalReactions(wish);
+
+            viewWishModal.classList.remove('hidden');
+            viewWishModal.classList.add('flex');
+        }
+
+        function closeViewWishModal() {
+            viewWishModal.classList.add('hidden');
+            viewWishModal.classList.remove('flex');
+            selectedWishId = null;
+        }
+
+        document.getElementById('closeViewModalBtn').addEventListener('click', closeViewWishModal);
+        viewWishModal.addEventListener('click', (e) => {
+            if (e.target === viewWishModal) closeViewWishModal();
+        });
+
+        document.getElementById('likeHeartBtn').addEventListener('click', () => {
+            if (selectedWishId) {
+                sendReaction(selectedWishId, 'hearts');
+                playChimeNote(783.99, 0.08);
+            }
+        });
+
+        document.getElementById('likeFireBtn').addEventListener('click', () => {
+            if (selectedWishId) {
+                sendReaction(selectedWishId, 'fires');
+                playChimeNote(987.77, 0.08);
+            }
+        });
+
+        document.getElementById('likeSparkleBtn').addEventListener('click', () => {
+            if (selectedWishId) {
+                sendReaction(selectedWishId, 'sparkles');
+                playChimeNote(1174.66, 0.08);
+            }
+        });
+
+        document.getElementById('randomWishBtn').addEventListener('click', () => {
+            if (wishes.length === 0) {
+                showToast('В небе пока нет снежинок — запустите первую!');
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * wishes.length);
+            openViewWishModal(wishes[randomIndex].id);
+            playMagicChord();
+        });
+
+        /**
+         * ============================================================================
+         * 7. МОДАЛЬНОЕ ОКНО QR-КОДА ДЛЯ ПОДКЛЮЧЕНИЯ ТЕЛЕФОНОВ
+         * ============================================================================
+         */
+        const qrConnectModal = document.getElementById('qrConnectModal');
+        let qrInstance = null;
+
+        function generateRoomQrCode() {
+            const shareUrl = getShareUrl();
+            document.getElementById('shareUrlInput').value = shareUrl;
+            const container = document.getElementById('qrcodeContainer');
+            container.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                qrInstance = new QRCode(container, {
+                    text: shareUrl,
+                    width: 176,
+                    height: 176,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        document.getElementById('openQrModalBtn').addEventListener('click', () => {
+            generateRoomQrCode();
+            qrConnectModal.classList.remove('hidden');
+            qrConnectModal.classList.add('flex');
+        });
+
+        document.getElementById('closeQrModalBtn').addEventListener('click', () => {
+            qrConnectModal.classList.add('hidden');
+            qrConnectModal.classList.remove('flex');
+        });
+
+        qrConnectModal.addEventListener('click', (e) => {
+            if (e.target === qrConnectModal) {
+                qrConnectModal.classList.add('hidden');
+                qrConnectModal.classList.remove('flex');
+            }
+        });
+
+        // Копирование ссылки (через execCommand для совместимости с iframe)
+        document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
+            const input = document.getElementById('shareUrlInput');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Ссылка для гостей скопирована!');
+            } catch (e) {
+                showToast('Выделите и скопируйте ссылку вручную');
+            }
+        });
+
+        // Создание новой отдельной комнаты в один клик
+        document.getElementById('createNewRoomBtn').addEventListener('click', () => {
+            const randomRoom = 'NY-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            roomCode = randomRoom;
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', roomCode);
+            window.history.replaceState({}, '', url.toString());
+
+            // Очищаем текущие снежинки и подписываемся на новую комнату
+            skyContainer.innerHTML = '';
+            activeFlakes = [];
+            knownWishIds.clear();
+            wishes = [];
+            isInitialSyncDone = false;
+
+            initRealtimeSync();
+            generateRoomQrCode();
+            showToast(`Создана новая комната #${roomCode}!`);
+        });
+
+        /**
+         * ============================================================================
+         * 8. КОНСТРУКТОР СНЕЖИНКИ (ОБЩИЙ МОДАЛ + МОБИЛЬНЫЙ «ПУЛЬТ ГОСТЯ»)
+         * ============================================================================
+         */
+        const createWishModal = document.getElementById('createWishModal');
+        const wishForm = document.getElementById('wishForm');
+        const wishTextInput = document.getElementById('wishTextInput');
+        const authorInput = document.getElementById('authorInput');
+        const charCount = document.getElementById('charCount');
+        const formErrorMsg = document.getElementById('formErrorMsg');
+
+        const mobileRemotePanel = document.getElementById('mobileRemotePanel');
+        const bottomLaunchBar = document.getElementById('bottomLaunchBar');
+        let isRemoteMode = false;
+
+        function setRemoteMode(enabled) {
+            isRemoteMode = enabled;
+            const modeLabel = document.getElementById('remoteModeLabel');
+            const modeIcon = document.getElementById('remoteModeIcon');
+
+            if (isRemoteMode) {
+                mobileRemotePanel.classList.remove('hidden');
+                mobileRemotePanel.classList.add('flex');
+                bottomLaunchBar.classList.add('hidden');
+                modeLabel.textContent = 'Общее небо';
+                modeIcon.textContent = '🌌';
+                renderAllSelectors();
+            } else {
+                mobileRemotePanel.classList.add('hidden');
+                mobileRemotePanel.classList.remove('flex');
+                bottomLaunchBar.classList.remove('hidden');
+                modeLabel.textContent = 'Пульт гостя';
+                modeIcon.textContent = '🎛️';
+            }
+            updateCounter();
+        }
+
+        document.getElementById('toggleRemoteBtn').addEventListener('click', () => {
+            setRemoteMode(!isRemoteMode);
+        });
+
+        document.getElementById('switchToSkyBtn').addEventListener('click', () => {
+            setRemoteMode(false);
+        });
+
+        function renderSelectorGroup(patternContainerId, colorContainerId, previewContainerId) {
+            const patternContainer = document.getElementById(patternContainerId);
+            const colorContainer = document.getElementById(colorContainerId);
+            const previewEl = document.getElementById(previewContainerId);
+
+            if (!patternContainer || !colorContainer || !previewEl) return;
+
+            patternContainer.innerHTML = SNOWFLAKE_PATTERNS.map(p => {
+                const isSelected = formState.pattern === p.id;
+                return `
+                    <button type="button" data-pattern="${p.id}"
+                        class="pattern-opt flex flex-col items-center justify-center p-2 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-white/20 border-amber-300 text-white shadow-md' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
+                        <div class="w-6 h-6 mb-1">${p.svg('#e2e8f0')}</div>
+                        <span class="text-[10px]">${p.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            colorContainer.innerHTML = GLOW_COLORS.map(c => {
+                const isSelected = formState.color === c.id;
+                return `
+                    <button type="button" data-color="${c.id}"
+                        class="color-opt flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left transition cursor-pointer ${isSelected ? c.badgeBg + ' shadow-md' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.dot}; box-shadow: 0 0 8px ${c.dot};"></span>
+                        <span class="text-[11px] font-medium leading-tight">${c.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const currentPattern = getPatternObj(formState.pattern);
+            const currentColor = getColorObj(formState.color);
+            previewEl.innerHTML = currentPattern.svg(currentColor.hex);
+            previewEl.style.filter = currentColor.shadow;
+        }
+
+        function renderAllSelectors() {
+            renderSelectorGroup('patternSelector', 'colorSelector', 'previewSnowflake');
+            renderSelectorGroup('remotePatternSelector', 'remoteColorSelector', 'remotePreviewSnowflake');
+
+            document.querySelectorAll('.pattern-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    formState.pattern = btn.dataset.pattern;
+                    renderAllSelectors();
+                });
+            });
+
+            document.querySelectorAll('.color-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    formState.color = btn.dataset.color;
+                    renderAllSelectors();
+                });
+            });
+        }
+
+        function openCreateWishModal() {
+            renderAllSelectors();
+            formErrorMsg.classList.add('hidden');
+            createWishModal.classList.remove('hidden');
+            createWishModal.classList.add('flex');
+        }
+
+        function closeCreateWishModal() {
+            createWishModal.classList.add('hidden');
+            createWishModal.classList.remove('flex');
+        }
+
+        document.getElementById('openCreateModalBtn').addEventListener('click', openCreateWishModal);
+        document.getElementById('closeCreateModalBtn').addEventListener('click', closeCreateWishModal);
+        createWishModal.addEventListener('click', (e) => {
+            if (e.target === createWishModal) closeCreateWishModal();
+        });
+
+        wishTextInput.addEventListener('input', () => {
+            charCount.textContent = `${wishTextInput.value.length} / 220`;
+            if (wishTextInput.value.trim().length > 0) formErrorMsg.classList.add('hidden');
+        });
+
+        const remoteWishTextInput = document.getElementById('remoteWishTextInput');
+        const remoteCharCount = document.getElementById('remoteCharCount');
+        const remoteErrorMsg = document.getElementById('remoteErrorMsg');
+
+        remoteWishTextInput.addEventListener('input', () => {
+            remoteCharCount.textContent = `${remoteWishTextInput.value.length} / 220`;
+            if (remoteWishTextInput.value.trim().length > 0) remoteErrorMsg.classList.add('hidden');
+        });
+
+        function buildWishObject(authorVal, textVal) {
+            const now = new Date();
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            const dateStr = `${now.getDate()} ${months[now.getMonth()]}`;
+
+            return {
+                id: 'wish_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                author: authorVal || 'Добрый Волшебник',
+                text: textVal,
+                pattern: formState.pattern,
+                color: formState.color,
+                hearts: 1,
+                fires: 1,
+                sparkles: 1,
+                date: dateStr,
+                createdAt: Date.now()
+            };
+        }
+
+        // Отправка из модального окна (на ПК / общем экране)
+        wishForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = wishTextInput.value.trim();
+            if (!text) {
+                formErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const newWish = buildWishObject(authorInput.value.trim(), text);
+            wishTextInput.value = '';
+            charCount.textContent = '0 / 220';
+            closeCreateWishModal();
+
+            await publishNewWish(newWish);
+            playMagicChord();
+            showToast('Ваша снежинка взлетела в общее небо!');
+        });
+
+        // Отправка с мобильного «Пульта гостя»
+        document.getElementById('remoteWishForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = remoteWishTextInput.value.trim();
+            if (!text) {
+                remoteErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const authorVal = document.getElementById('remoteAuthorInput').value.trim();
+            const newWish = buildWishObject(authorVal, text);
+
+            // Анимация взлетающей снежинки с телефона
+            const flyer = document.createElement('div');
+            const pattern = getPatternObj(newWish.pattern);
+            const color = getColorObj(newWish.color);
+            flyer.innerHTML = pattern.svg(color.hex);
+            flyer.style.cssText = `
+                position: fixed;
+                left: 50%;
+                bottom: 90px;
+                width: 64px;
+                height: 64px;
+                margin-left: -32px;
+                z-index: 60;
+                filter: ${color.shadow};
+                pointer-events: none;
+                transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+            `;
+            document.body.appendChild(flyer);
+
+            requestAnimationFrame(() => {
+                flyer.style.transform = 'translateY(-85vh) scale(1.4) rotate(360deg)';
+                flyer.style.opacity = '0';
+            });
+            setTimeout(() => flyer.remove(), 950);
+
+            remoteWishTextInput.value = '';
+            remoteCharCount.textContent = '0 / 220';
+
+            await publishNewWish(newWish);
+            playMagicChord();
+            showToast('🚀 Снежинка отправлена на общий экран!');
+        });
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-3');
+            }, 3600);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeViewWishModal();
+                closeCreateWishModal();
+                qrConnectModal.classList.add('hidden');
+                qrConnectModal.classList.remove('flex');
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 9. ВОЛШЕБНЫЙ ЗВУКОВОЙ ФОН И КОЛОКОЛЬЧИКИ (WEB AUDIO API)
+         * ============================================================================
+         */
+        let audioCtx = null;
+        let isSoundEnabled = false;
+        let ambientInterval = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playChimeNote(freq, volume = 0.06) {
+            if (!isSoundEnabled) return;
+            try {
+                ensureAudioContext();
+                const now = audioCtx.currentTime;
+
+                const osc = audioCtx.createOscillator();
+                const oscHarmonic = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                oscHarmonic.type = 'triangle';
+                oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+                const harmonicGain = audioCtx.createGain();
+                harmonicGain.gain.setValueAtTime(volume * 0.25, now);
+                harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+                osc.connect(gain);
+                oscHarmonic.connect(harmonicGain);
+                harmonicGain.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                oscHarmonic.start(now);
+                osc.stop(now + 2.5);
+                oscHarmonic.stop(now + 2.5);
+            } catch (e) {}
+        }
+
+        function playMagicChord() {
+            if (!isSoundEnabled) return;
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            notes.forEach((freq, idx) => {
+                setTimeout(() => playChimeNote(freq, 0.055), idx * 95);
+            });
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const iconOff = document.getElementById('soundIconOff');
+            const iconOn = document.getElementById('soundIconOn');
+
+            if (isSoundEnabled) {
+                ensureAudioContext();
+                iconOff.classList.add('hidden');
+                iconOn.classList.remove('hidden');
+                playMagicChord();
+                showToast('Волшебный перезвон включен');
+
+                const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+                ambientInterval = setInterval(() => {
+                    if (!isSoundEnabled) return;
+                    const randomNote = scale[Math.floor(Math.random() * scale.length)];
+                    playChimeNote(randomNote, 0.035);
+                }, 2600);
+            } else {
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                clearInterval(ambientInterval);
+            }
+        }
+
+        document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
+
+        /**
+         * ============================================================================
+         * 10. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ И ИНИЦИАЛИЗАЦИЯ
+         * ============================================================================
+         */
+        function mainLoop(time) {
+            renderBackground(time);
+            updateSnowflakesPhysics(time);
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeBgCanvas();
+            initGarland();
+        });
+
+        window.onload = function () {
+            initGarland();
+            resizeBgCanvas();
+            renderAllSelectors();
+            initRealtimeSync();
+            if (startInRemoteMode) {
+                setRemoteMode(true);
+            }
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
