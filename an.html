@@ -171,49 +171,29 @@
             will-change: transform, left, top;
             z-index: 15;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
         }
 
         .wish-snowflake:hover {
-            transform: scale(1.25) !important;
+            transform: scale(1.12) !important;
             z-index: 22;
         }
 
-        /* Анимация взлета новой снежинки на общем экране */
-        @keyframes launchSnowflake {
-            0% {
-                transform: translateY(100vh) scale(0.3) rotate(0deg);
-                opacity: 0;
-            }
-            60% {
-                opacity: 1;
-                transform: translateY(-25px) scale(1.38) rotate(180deg);
-            }
-            100% {
-                transform: translateY(0) scale(1) rotate(360deg);
-            }
-        }
-
-        .snowflake-launch {
-            animation: launchSnowflake 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        /* Бейдж "Только что с телефона!" над новой снежинкой */
-        .new-badge {
-            position: absolute;
-            top: -26px;
-            left: 50%;
-            transform: translateX(-50%);
-            white-space: nowrap;
-            background: linear-gradient(90deg, #f59e0b, #fbbf24);
-            color: #090d16;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 8px;
+        /* Подпись с текстом пожелания под снежинкой */
+        /* Подпись с именем отправителя под снежинкой */
+        .wish-caption {
+            margin-top: 8px;
+            max-width: 180px;
+            padding: 4px 12px;
             border-radius: 9999px;
-            box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
-            animation: badgePulse 1.5s infinite alternate;
+            background: rgba(11, 19, 36, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            text-align: center;
             pointer-events: none;
         }
 
@@ -393,7 +373,7 @@
             </button>
 
             <!-- Кнопка звука (Web Audio API) -->
-            <button id="soundToggleBtn" class="glass-panel hover:bg-white/15 active:scale-95 transition-all p-2 sm:p-2.5 rounded-2xl text-sky-200 border border-white/15 cursor-pointer" title="Включить/выключить волшебный перезвон">
+            <button id="soundToggleBtn" class="glass-panel hover:bg-white/15 active:scale-95 transition-all p-2 sm:p-2.5 rounded-2xl text-sky-200 border border-white/15 cursor-pointer" title="Включить/выключить Jingle Bells">
                 <svg id="soundIconOff" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
                 </svg>
@@ -487,7 +467,7 @@
 
     <!-- 7. Зимний пейзаж на переднем плане внизу экрана (SVG: сугробы, нарядная праздничная ёлка, ели, уютные домики) -->
     <div class="fixed bottom-0 left-0 w-full pointer-events-none z-[5] leading-none">
-        <svg class="w-full h-36 sm:h-48 md:h-56 preserve-3d" viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="w-full h-56 sm:h-72 md:h-80 overflow-visible" viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="snowHillBack" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#1e293b"/>
@@ -541,56 +521,56 @@
                 <rect x="32" y="24" width="10" height="10" rx="1.5" fill="#f59e0b" filter="url(#warmGlow)" class="window-glow" style="animation-delay: 1.5s;"/>
             </g>
 
-            <!-- ГЛАВНАЯ НАРЯДНАЯ ПРАЗДНИЧНАЯ ЁЛКА (справа от центра, чтобы не перекрывать кнопку снизу) -->
-            <g transform="translate(930, 18)">
+            <!-- ГЛАВНАЯ НАРЯДНАЯ ПРАЗДНИЧНАЯ ЁЛКА (широкая, пышная, с естественными пропорциями) -->
+            <g transform="translate(800, -175) scale(2.8, 1.95)">
                 <!-- Мягкое золотистое свечение вокруг ёлки -->
-                <ellipse cx="70" cy="115" rx="68" ry="85" fill="#fbbf24" opacity="0.08" filter="url(#warmGlow)"/>
+                <ellipse cx="70" cy="115" rx="76" ry="85" fill="#fbbf24" opacity="0.09" filter="url(#warmGlow)"/>
                 <!-- Ствол -->
                 <rect x="61" y="176" width="18" height="22" rx="2" fill="#3f2314"/>
                 <!-- Ярусы пушистой хвои -->
-                <polygon points="10,180 70,104 130,180" fill="url(#festiveTreeGrad)"/>
-                <polygon points="20,142 70,72 120,142" fill="url(#festiveTreeGrad)"/>
-                <polygon points="30,104 70,42 110,104" fill="url(#festiveTreeGrad)"/>
-                <polygon points="42,68 70,22 98,68" fill="url(#festiveTreeGrad)"/>
+                <polygon points="4,180 70,104 136,180" fill="url(#festiveTreeGrad)"/>
+                <polygon points="15,142 70,72 125,142" fill="url(#festiveTreeGrad)"/>
+                <polygon points="26,104 70,42 114,104" fill="url(#festiveTreeGrad)"/>
+                <polygon points="39,68 70,22 101,68" fill="url(#festiveTreeGrad)"/>
 
                 <!-- Легкий снежок на лапах ёлки -->
-                <path d="M12,179 Q30,173 46,178 M94,178 Q112,173 128,179" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
-                <path d="M22,141 Q38,136 52,140 M88,140 Q104,136 118,141" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
-                <path d="M33,103 Q46,99 58,102 M82,102 Q95,99 107,103" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M6,179 Q28,173 46,178 M94,178 Q114,173 134,179" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M17,141 Q36,136 52,140 M88,140 Q106,136 123,141" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M29,103 Q44,99 58,102 M82,102 Q97,99 111,103" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/>
 
                 <!-- Светящиеся гирлянды на ёлке -->
-                <path d="M44,64 Q70,76 96,64" stroke="#fde047" stroke-width="2" fill="none" stroke-dasharray="3 4" filter="url(#warmGlow)"/>
-                <path d="M32,100 Q70,116 108,100" stroke="#38bdf8" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
-                <path d="M22,138 Q70,158 118,138" stroke="#f472b6" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
-                <path d="M13,174 Q70,194 127,174" stroke="#fbbf24" stroke-width="2.4" fill="none" stroke-dasharray="4 5" filter="url(#warmGlow)"/>
+                <path d="M41,64 Q70,76 99,64" stroke="#fde047" stroke-width="2" fill="none" stroke-dasharray="3 4" filter="url(#warmGlow)"/>
+                <path d="M28,100 Q70,116 112,100" stroke="#38bdf8" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
+                <path d="M17,138 Q70,158 123,138" stroke="#f472b6" stroke-width="2.2" fill="none" stroke-dasharray="3 5" filter="url(#warmGlow)"/>
+                <path d="M8,174 Q70,194 132,174" stroke="#fbbf24" stroke-width="2.4" fill="none" stroke-dasharray="4 5" filter="url(#warmGlow)"/>
 
                 <!-- Разноцветные ёлочные шары -->
-                <circle cx="58" cy="54" r="4" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow"/>
-                <circle cx="81" cy="58" r="3.8" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.5s;"/>
-                <circle cx="48" cy="90" r="4.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1s;"/>
-                <circle cx="72" cy="84" r="4.5" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.4s;"/>
-                <circle cx="92" cy="92" r="4.2" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.3s;"/>
-                <circle cx="38" cy="128" r="5" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.8s;"/>
-                <circle cx="64" cy="122" r="4.8" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.7s;"/>
-                <circle cx="88" cy="126" r="5" fill="#34d399" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.1s;"/>
-                <circle cx="105" cy="132" r="4.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.4s;"/>
-                <circle cx="28" cy="166" r="5.5" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.3s;"/>
-                <circle cx="54" cy="160" r="5.2" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.6s;"/>
-                <circle cx="82" cy="162" r="5.5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.9s;"/>
-                <circle cx="110" cy="167" r="5.2" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.9s;"/>
+                <circle cx="56" cy="54" r="3.6" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow"/>
+                <circle cx="83" cy="58" r="3.5" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.5s;"/>
+                <circle cx="45" cy="90" r="4.2" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1s;"/>
+                <circle cx="72" cy="84" r="4.2" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.4s;"/>
+                <circle cx="95" cy="92" r="3.9" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.3s;"/>
+                <circle cx="34" cy="128" r="4.6" fill="#fbbf24" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.8s;"/>
+                <circle cx="64" cy="122" r="4.4" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.7s;"/>
+                <circle cx="90" cy="126" r="4.6" fill="#34d399" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.1s;"/>
+                <circle cx="109" cy="132" r="4.2" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.4s;"/>
+                <circle cx="24" cy="166" r="5" fill="#f472b6" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.3s;"/>
+                <circle cx="54" cy="160" r="4.8" fill="#fde047" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.6s;"/>
+                <circle cx="84" cy="162" r="5" fill="#38bdf8" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 1.9s;"/>
+                <circle cx="115" cy="167" r="4.8" fill="#f43f5e" filter="url(#warmGlow)" class="tree-ornament-glow" style="animation-delay: 0.9s;"/>
 
                 <!-- Сияющая Вифлеемская звезда на макушке -->
                 <g class="tree-star-pulse">
-                    <polygon points="70,3 74,14 86,14 76,21 80,32 70,25 60,32 64,21 54,14 66,14" fill="#fde047" stroke="#fef08a" stroke-width="1"/>
+                    <polygon points="70,3 73.5,14 84,14 75.5,21 79,32 70,25 61,32 64.5,21 56,14 66.5,14" fill="#fde047" stroke="#fef08a" stroke-width="1"/>
                 </g>
 
                 <!-- Подарки под ёлкой -->
-                <g transform="translate(34, 182)">
+                <g transform="translate(30, 182)">
                     <rect x="0" y="4" width="18" height="14" rx="2" fill="#e11d48"/>
                     <rect x="7" y="4" width="4" height="14" fill="#fde047"/>
                     <rect x="0" y="9" width="18" height="3.5" fill="#fde047"/>
                 </g>
-                <g transform="translate(86, 180)">
+                <g transform="translate(90, 180)">
                     <rect x="0" y="4" width="22" height="16" rx="2" fill="#0284c7"/>
                     <rect x="9" y="4" width="4" height="16" fill="#fbbf24"/>
                     <rect x="0" y="10" width="22" height="3.5" fill="#fbbf24"/>
@@ -1409,23 +1389,31 @@
             const color = getColorObj(wish.color);
 
             const el = document.createElement('div');
-            el.className = 'wish-snowflake' + (isNew ? ' snowflake-launch' : '');
+            el.className = 'wish-snowflake';
             el.setAttribute('role', 'button');
             el.setAttribute('tabindex', '0');
             el.setAttribute('aria-label', `Пожелание от ${wish.author}`);
 
-            // Крупный размер (44–64 px) ТОЛЬКО для запущенных снежинок с пожеланиями
-            const size = 44 + Math.floor(Math.random() * 21);
+            // Увеличенный в 2 раза размер (88–128 px) для запущенных снежинок с пожеланиями
+            const size = 88 + Math.floor(Math.random() * 41);
             el.style.width = `${size}px`;
-            el.style.height = `${size}px`;
-            el.style.filter = color.shadow;
 
             let badgeHtml = '';
             if (isNew) {
                 badgeHtml = `<div class="new-badge">Только что с телефона!</div>`;
             }
 
-            el.innerHTML = `${badgeHtml}${pattern.svg(color.hex)}`;
+            const safeAuthor = String(wish.author || 'Добрый Волшебник').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            el.innerHTML = `
+                ${badgeHtml}
+                <div class="snowflake-graphic transition-transform duration-300" style="width:${size}px; height:${size}px; filter:${color.shadow};">
+                    ${pattern.svg(color.hex)}
+                </div>
+                <div class="wish-caption">
+                    <span class="block text-[11px] sm:text-xs font-semibold text-amber-200 truncate">${safeAuthor}</span>
+                </div>
+            `;
 
             if (isNew) {
                 setTimeout(() => {
@@ -1434,14 +1422,15 @@
                 }, 9000);
             }
 
-            const maxX = Math.max(60, window.innerWidth - size - 24);
-            const maxY = Math.max(180, window.innerHeight - 195);
+            const maxX = Math.max(80, window.innerWidth - Math.max(size, 240) - 24);
+            const maxY = Math.max(220, window.innerHeight - 250);
 
             const flakeObj = {
                 id: wish.id,
                 el: el,
+                graphicEl: el.querySelector('.snowflake-graphic'),
                 x: isNew ? (window.innerWidth / 2 - size / 2 + (Math.random() - 0.5) * 140) : (16 + Math.random() * maxX),
-                y: isNew ? (window.innerHeight * 0.28) : (75 + Math.random() * (maxY - 85)),
+                y: isNew ? (window.innerHeight * 0.24) : (75 + Math.random() * (maxY - 85)),
                 speedY: 0.14 + Math.random() * 0.18,
                 swayAmp: 18 + Math.random() * 25,
                 swayFreq: 0.0006 + Math.random() * 0.0007,
@@ -1475,7 +1464,7 @@
         }
 
         function updateSnowflakesPhysics(time) {
-            const maxY = window.innerHeight - 145;
+            const maxY = window.innerHeight - 210;
             const maxX = window.innerWidth - 20;
 
             for (const f of activeFlakes) {
@@ -1486,18 +1475,18 @@
 
                 if (f.y > maxY) {
                     f.y = 68;
-                    f.x = 16 + Math.random() * Math.max(50, window.innerWidth - f.size - 32);
+                    f.x = 16 + Math.random() * Math.max(50, window.innerWidth - Math.max(f.size, 240) - 32);
                 }
 
                 const swayX = Math.sin(time * f.swayFreq + f.phase) * f.swayAmp;
                 let drawX = f.x + swayX;
-                if (drawX < 8) drawX = 8;
-                if (drawX > maxX - f.size) drawX = maxX - f.size;
+                if (drawX < 16) drawX = 16;
+                if (drawX > maxX - Math.max(f.size, 200)) drawX = maxX - Math.max(f.size, 200);
 
                 f.el.style.left = `${drawX}px`;
                 f.el.style.top = `${f.y}px`;
-                if (!f.isHovered) {
-                    f.el.style.transform = `rotate(${f.rotation}deg)`;
+                if (!f.isHovered && f.graphicEl) {
+                    f.graphicEl.style.transform = `rotate(${f.rotation}deg)`;
                 }
             }
         }
@@ -1909,12 +1898,37 @@
 
         /**
          * ============================================================================
-         * 9. ВОЛШЕБНЫЙ ЗВУКОВОЙ ФОН И КОЛОКОЛЬЧИКИ (WEB AUDIO API)
+         * 9. ПРАЗДНИЧНАЯ МЕЛОДИЯ «JINGLE BELLS» (WEB AUDIO API)
          * ============================================================================
          */
         let audioCtx = null;
         let isSoundEnabled = false;
-        let ambientInterval = null;
+        let jingleTimer = null;
+        let jingleStepIndex = 0;
+
+        // Ноты мелодии Jingle Bells (припев + куплет) в тональности До мажор
+        const JINGLE_BELLS_MELODY = [
+            // "Jingle bells, jingle bells, jingle all the way!"
+            { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 2 },
+            { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 2 },
+            { f: 659.25, d: 1 }, { f: 783.99, d: 1 }, { f: 523.25, d: 1.5 }, { f: 587.33, d: 0.5 },
+            { f: 659.25, d: 4 },
+            // "Oh what fun it is to ride in a one-horse open sleigh!"
+            { f: 698.46, d: 1 }, { f: 698.46, d: 1 }, { f: 698.46, d: 1.5 }, { f: 698.46, d: 0.5 },
+            { f: 698.46, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 0.5 }, { f: 659.25, d: 0.5 },
+            { f: 659.25, d: 1 }, { f: 587.33, d: 1 }, { f: 587.33, d: 1 }, { f: 659.25, d: 1 },
+            { f: 587.33, d: 2 }, { f: 783.99, d: 2 },
+            // Повтор припева: "Jingle bells, jingle bells, jingle all the way!"
+            { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 2 },
+            { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 2 },
+            { f: 659.25, d: 1 }, { f: 783.99, d: 1 }, { f: 523.25, d: 1.5 }, { f: 587.33, d: 0.5 },
+            { f: 659.25, d: 4 },
+            // Финал: "Oh what fun it is to ride in a one-horse open sleigh!"
+            { f: 698.46, d: 1 }, { f: 698.46, d: 1 }, { f: 698.46, d: 1.5 }, { f: 698.46, d: 0.5 },
+            { f: 698.46, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 1 }, { f: 659.25, d: 0.5 }, { f: 659.25, d: 0.5 },
+            { f: 783.99, d: 1 }, { f: 783.99, d: 1 }, { f: 698.46, d: 1 }, { f: 587.33, d: 1 },
+            { f: 523.25, d: 3 }, { f: 0, d: 1 }
+        ];
 
         function ensureAudioContext() {
             if (!audioCtx) {
@@ -1926,39 +1940,41 @@
             }
         }
 
-        function playChimeNote(freq, volume = 0.06) {
-            if (!isSoundEnabled) return;
+        function playChimeNote(freq, volume = 0.06, durationSec = 1.1) {
+            if (!isSoundEnabled || !freq) return;
             try {
                 ensureAudioContext();
                 const now = audioCtx.currentTime;
 
                 const osc = audioCtx.createOscillator();
-                const oscHarmonic = audioCtx.createOscillator();
+                const oscBell = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
 
+                // Основной мягкий тон колокольчика
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, now);
 
-                oscHarmonic.type = 'triangle';
-                oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+                // Обертон для хрустального звона
+                oscBell.type = 'triangle';
+                oscBell.frequency.setValueAtTime(freq * 2, now);
 
-                const harmonicGain = audioCtx.createGain();
-                harmonicGain.gain.setValueAtTime(volume * 0.25, now);
-                harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+                const bellGain = audioCtx.createGain();
+                bellGain.gain.setValueAtTime(volume * 0.22, now);
+                bellGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.6);
 
                 gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(volume, now + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
                 osc.connect(gain);
-                oscHarmonic.connect(harmonicGain);
-                harmonicGain.connect(gain);
+                oscBell.connect(bellGain);
+                bellGain.connect(gain);
                 gain.connect(audioCtx.destination);
 
                 osc.start(now);
-                oscHarmonic.start(now);
-                osc.stop(now + 2.5);
-                oscHarmonic.stop(now + 2.5);
+                oscBell.start(now);
+                osc.stop(now + durationSec + 0.05);
+                oscBell.stop(now + durationSec + 0.05);
             } catch (e) {}
         }
 
@@ -1966,8 +1982,23 @@
             if (!isSoundEnabled) return;
             const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
             notes.forEach((freq, idx) => {
-                setTimeout(() => playChimeNote(freq, 0.055), idx * 95);
+                setTimeout(() => playChimeNote(freq, 0.055, 1.2), idx * 95);
             });
+        }
+
+        function scheduleNextJingleNote() {
+            if (!isSoundEnabled) return;
+
+            const beatMs = 270; // Уютный, праздничный темп
+            const step = JINGLE_BELLS_MELODY[jingleStepIndex];
+            const durationMs = step.d * beatMs;
+
+            if (step.f > 0) {
+                playChimeNote(step.f, 0.05, Math.max(0.45, (durationMs / 1000) * 1.35));
+            }
+
+            jingleStepIndex = (jingleStepIndex + 1) % JINGLE_BELLS_MELODY.length;
+            jingleTimer = setTimeout(scheduleNextJingleNote, durationMs);
         }
 
         function toggleSound() {
@@ -1979,19 +2010,14 @@
                 ensureAudioContext();
                 iconOff.classList.add('hidden');
                 iconOn.classList.remove('hidden');
-                playMagicChord();
-                showToast('Волшебный перезвон включен');
-
-                const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
-                ambientInterval = setInterval(() => {
-                    if (!isSoundEnabled) return;
-                    const randomNote = scale[Math.floor(Math.random() * scale.length)];
-                    playChimeNote(randomNote, 0.035);
-                }, 2600);
+                jingleStepIndex = 0;
+                clearTimeout(jingleTimer);
+                scheduleNextJingleNote();
+                showToast('🔔 Играет «Jingle Bells»!');
             } else {
                 iconOn.classList.add('hidden');
                 iconOff.classList.remove('hidden');
-                clearInterval(ambientInterval);
+                clearTimeout(jingleTimer);
             }
         }
 
