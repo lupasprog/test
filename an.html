@@ -338,7 +338,7 @@
     <div id="garland" class="garland-wire" aria-hidden="true"></div>
 
     <!-- 4. Верхняя панель управления (Header) -->
-    <header class="relative z-30 flex flex-wrap items-center justify-between gap-3 px-4 pt-7 pb-3 sm:px-8 max-w-7xl mx-auto pointer-events-none">
+    <header id="mainHeader" class="relative z-30 flex flex-wrap items-center justify-between gap-3 px-4 pt-7 pb-3 sm:px-8 max-w-7xl mx-auto pointer-events-none">
         <!-- Логотип и название -->
         <div class="pointer-events-auto flex items-center gap-3">
             <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl glass-panel flex items-center justify-center text-amber-300 shadow-lg border border-amber-300/30">
@@ -366,7 +366,7 @@
         </div>
 
         <!-- Правые виджеты: Подключить телефоны (QR), Режим пульта, Счетчик, Чудо, Звук -->
-        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5">
+        <div id="headerControls" class="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5">
             <!-- Кнопка подключения телефонов (QR-код) -->
             <button id="openQrModalBtn" class="glass-panel hover:bg-amber-400/20 active:scale-95 transition-all px-3 py-2 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-200 border border-amber-300/35 cursor-pointer" title="Подключить телефоны гостей по QR-коду">
                 <span>📱</span>
@@ -417,20 +417,17 @@
         </div>
     </div>
 
-    <!-- 5.5. МОБИЛЬНЫЙ РЕЖИМ «ПУЛЬТ ГОСТЯ» (удобный запуск снежинок прямо с телефона на общий экран) -->
-    <section id="mobileRemotePanel" class="fixed inset-x-0 top-20 bottom-4 z-20 hidden px-4 overflow-y-auto flex-col items-center justify-start sm:justify-center">
+    <!-- 5.5. МОБИЛЬНЫЙ РЕЖИМ «ПУЛЬТ ГОСТЯ» (чистый экран только для отправки пожелания с телефона) -->
+    <section id="mobileRemotePanel" class="fixed inset-0 z-40 hidden px-4 py-6 overflow-y-auto flex-col items-center justify-center">
         <div class="glass-modal w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-300/30 my-auto">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-medium">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Комната <span id="remoteRoomCode" class="font-mono font-bold">#2026</span>
-                    </span>
-                    <h2 class="font-serif text-2xl font-bold text-white mt-1">Пульт запуска снежинки</h2>
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-medium mb-1.5">
+                    <span>❄️</span>
+                    <span>Новогоднее Небо Желаний</span>
                 </div>
-                <button id="switchToSkyBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-sky-200 border border-white/15 cursor-pointer">
-                    Смотреть небо 🌌
-                </button>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Загадайте желание</h2>
+                <p class="text-xs text-sky-200/80 mt-0.5">Ваша снежинка сразу появится на общем экране</p>
+                <span id="remoteRoomCode" class="hidden">#2026</span>
             </div>
 
             <form id="remoteWishForm" class="space-y-3.5">
@@ -439,7 +436,7 @@
                     <div id="remotePreviewSnowflake" class="w-12 h-12 shrink-0 flex items-center justify-center transition-all duration-300"></div>
                     <div class="text-xs text-slate-300">
                         <p class="font-semibold text-white">Ваша снежинка</p>
-                        <p class="text-[11px] text-slate-400">Появится крупной и светящейся на общем экране</p>
+                        <p class="text-[11px] text-slate-400">Выберите узор, цвет и напишите пожелание</p>
                     </div>
                 </div>
 
@@ -464,7 +461,7 @@
                 <!-- Пожелание -->
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <label for="remoteWishTextInput" class="text-[11px] font-medium text-sky-200">Пожелание на общий экран</label>
+                        <label for="remoteWishTextInput" class="text-[11px] font-medium text-sky-200">Ваше пожелание</label>
                         <span id="remoteCharCount" class="text-[10px] text-slate-400">0 / 220</span>
                     </div>
                     <textarea id="remoteWishTextInput" rows="3" maxlength="220" required placeholder="Напишите поздравление или мечту..."
@@ -1687,11 +1684,14 @@
             isRemoteMode = enabled;
             const modeLabel = document.getElementById('remoteModeLabel');
             const modeIcon = document.getElementById('remoteModeIcon');
+            const mainHeader = document.getElementById('mainHeader');
 
             if (isRemoteMode) {
                 mobileRemotePanel.classList.remove('hidden');
                 mobileRemotePanel.classList.add('flex');
                 bottomLaunchBar.classList.add('hidden');
+                skyContainer.classList.add('hidden');
+                if (mainHeader) mainHeader.classList.add('hidden');
                 modeLabel.textContent = 'Общее небо';
                 modeIcon.textContent = '🌌';
                 renderAllSelectors();
@@ -1699,6 +1699,8 @@
                 mobileRemotePanel.classList.add('hidden');
                 mobileRemotePanel.classList.remove('flex');
                 bottomLaunchBar.classList.remove('hidden');
+                skyContainer.classList.remove('hidden');
+                if (mainHeader) mainHeader.classList.remove('hidden');
                 modeLabel.textContent = 'Пульт гостя';
                 modeIcon.textContent = '🎛️';
             }
@@ -1709,8 +1711,8 @@
             setRemoteMode(!isRemoteMode);
         });
 
-        document.getElementById('switchToSkyBtn').addEventListener('click', () => {
-            setRemoteMode(false);
+        document.getElementById('toggleRemoteBtn')?.addEventListener('click', () => {
+            setRemoteMode(!isRemoteMode);
         });
 
         function renderSelectorGroup(patternContainerId, colorContainerId, previewContainerId) {
